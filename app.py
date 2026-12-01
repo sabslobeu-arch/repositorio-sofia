@@ -428,10 +428,32 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 # --- FUNÇÃO DE EXPORTAÇÃO ---
                                 def exportar_resultados():
                                     import pandas as pd
+                                    import numpy as np
+
                                     df_export = pd.DataFrame(resultados_encontrados)
+
+                                    # Bloqueio duplo: por nome da coluna e por conteúdo (links ou .pdf)
+                                    termos_proibidos = [
+                                        'arquivo', 'pdf', 'link', 'url', 'drive', 'caminho', 'path',
+                                        'caae', 'termo', 'embargo', 'observa'
+                                    ]
+                                    colunas_para_apagar = []
+                                    for col in df_export.columns:
+                                        nome_min = str(col).lower()
+                                        if any(termo in nome_min for termo in termos_proibidos):
+                                            colunas_para_apagar.append(col)
+                                            continue
+                                        valores_str = df_export[col].astype(str).str.lower()
+                                        if valores_str.str.contains(r'https?://|\.pdf\b', regex=True, na=False).any():
+                                            colunas_para_apagar.append(col)
+
+                                    df_export.drop(columns=colunas_para_apagar, inplace=True)
+                                    df_export.replace(r'^\s*$', np.nan, regex=True, inplace=True)
+                                    df_export.dropna(axis=1, how='all', inplace=True)
+                                    df_export.fillna('', inplace=True)
+
                                     csv_texto = df_export.to_csv(index=False, sep=';', encoding='utf-8-sig')
                                     ui.download(csv_texto.encode('utf-8-sig'), 'Resultados_Repositorio_SofiaFeldman.csv')
-                                
                                 # --- BARRA DE RESULTADOS ---
                                 with ui.row().classes('w-full justify-between items-center mb-4 border-b border-slate-200 pb-2'):
                                     ui.label(f'{len(resultados_encontrados)} documento(s) encontrado(s)').classes('text-lg font-bold text-slate-700')
