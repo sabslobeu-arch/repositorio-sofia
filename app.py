@@ -601,56 +601,99 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         # ABA: PESQUISADORES / EQUIPE DE ENSINO
         # ========================================================
         with ui.tab_panel(tab_pesquisadores).classes('p-4 w-full bg-slate-50/30'):
-            
-            # 1. SEUS DADOS REAIS
-            dados_pesquisadores = [
-                {'nome': 'Andrezza Lopes', 'formacao': 'Médica GO', 'titulacao': 'Doutora'},
-                {'nome': 'Aryanne Gabriele Policarpo', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Camilla Lorraine Moura Dias', 'formacao': 'Enfermeira Neonatal', 'titulacao': 'Mestre'},
-                {'nome': 'Cintia Ribeiro Santos', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Cristiane Alessandra da Silva', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Danubia Mariane Barbosa Jardim de Carvalho', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Doutora'},
-                {'nome': 'Debora Lucas Viana Goncalves', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Elisa Lima e Silva', 'formacao': 'Enfermeira Intensivista', 'titulacao': 'Mestre'},
-                {'nome': 'Flavia A F L. Silva', 'formacao': 'Fonoaudióloga', 'titulacao': 'Doutora'},
-                {'nome': 'Lorena Azevedo Correia', 'formacao': 'Terapeuta Ocupacional', 'titulacao': 'Mestre'},
-                {'nome': 'Lorena Oliveira Nogueira', 'formacao': 'Nutricionista', 'titulacao': 'Mestre'},
-                {'nome': 'Marília A. R. Oliveira Santos', 'formacao': 'Assistente Social', 'titulacao': 'Mestre'},
-                {'nome': 'Patrícia Rodrigues Da Costa', 'formacao': 'Terapeuta Ocupacional', 'titulacao': 'Mestre'},
-                {'nome': 'Regina Célia Coelho de Moraes', 'formacao': 'Nutricionista', 'titulacao': 'Mestre'},
-                {'nome': 'Solange Clessêncio Ferreira Diniz', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Doutora'},
-                {'nome': 'Tatiana Coelho Lopes', 'formacao': 'Fisioterapeuta', 'titulacao': 'Pós-Doutora'},
-                {'nome': 'Barbara Barroso Siqueira', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Caroline Reis', 'formacao': 'Médica', 'titulacao': 'Mestre'},
-                {'nome': 'Tânia Antunes Carvalho', 'formacao': 'Médica', 'titulacao': 'Mestre'},
-                {'nome': 'Diego Alcântara Alves', 'formacao': 'Enfermeiro Obstétrico', 'titulacao': 'Mestre'},
-            ]
 
-            # Título da seção
-            ui.label('Diretório de Pesquisadores do Sofia').classes('text-2xl font-bold text-emerald-900 mb-6 px-2')
-            
-            # 2. GERAÇÃO AUTOMÁTICA DOS CARDS LADO A LADO
-            # O ui.row() com flex-wrap é o grande segredo para o modo grade (grid)
-            with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2'):
-                
+    # 1. PESQUISADORES DO HOSPITAL SOFIA FELDMAN
+    dados_pesquisadores = [
+        {'nome': 'Andrezza Lopes', 'formacao': 'Médica GO', 'titulacao': 'Doutora'},
+        {'nome': 'Aryanne Gabriele Policarpo', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
+        {'nome': 'Camilla Lorraine Moura Dias', 'formacao': 'Enfermeira Neonatal', 'titulacao': 'Mestre'},
+        {'nome': 'Cintia Ribeiro Santos', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
+        {'nome': 'Cristiane Alessandra da Silva', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
+        {'nome': 'Danubia Mariane Barbosa Jardim de Carvalho', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Doutora'},
+        {'nome': 'Debora Lucas Viana Goncalves', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
+        {'nome': 'Elisa Lima e Silva', 'formacao': 'Enfermeira Intensivista', 'titulacao': 'Mestre'},
+        {'nome': 'Flavia A F L. Silva', 'formacao': 'Fonoaudióloga', 'titulacao': 'Doutora'},
+        {'nome': 'Lorena Azevedo Correia', 'formacao': 'Terapeuta Ocupacional', 'titulacao': 'Mestre'},
+        {'nome': 'Lorena Oliveira Nogueira', 'formacao': 'Nutricionista', 'titulacao': 'Mestre'},
+        {'nome': 'Marília A. R. Oliveira Santos', 'formacao': 'Assistente Social', 'titulacao': 'Mestre'},
+        {'nome': 'Patrícia Rodrigues Da Costa', 'formacao': 'Terapeuta Ocupacional', 'titulacao': 'Mestre'},
+        {'nome': 'Regina Célia Coelho de Moraes', 'formacao': 'Nutricionista', 'titulacao': 'Mestre'},
+        {'nome': 'Solange Clessêncio Ferreira Diniz', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Doutora'},
+        {'nome': 'Tatiana Coelho Lopes', 'formacao': 'Fisioterapeuta', 'titulacao': 'Pós-Doutora'},
+        {'nome': 'Barbara Barroso Siqueira', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
+        {'nome': 'Caroline Reis', 'formacao': 'Médica', 'titulacao': 'Mestre'},
+        {'nome': 'Tânia Antunes Carvalho', 'formacao': 'Médica', 'titulacao': 'Mestre'},
+        {'nome': 'Diego Alcântara Alves', 'formacao': 'Enfermeiro Obstétrico', 'titulacao': 'Mestre'},
+    ]
+
+    # 2. PESQUISADORES ASSOCIADOS (adicione os nomes reais aqui)
+    dados_associados = [
+        {
+            'nome': 'Nome do Pesquisador Associado',
+            'formacao': 'Enfermeiro / Médico',
+            'titulacao': 'Doutor',
+            'instituicao': 'UFMG'  # campo opcional
+        },
+    ]
+
+    # Cabeçalho e filtro
+    with ui.row().classes('w-full items-center justify-between flex-wrap gap-4 mb-6 px-2'):
+        ui.label('Diretório de Pesquisadores').classes('text-2xl font-bold text-emerald-900')
+        filtro_pesq = ui.toggle(
+            ['Todos', 'Pesquisadores HSF', 'Pesquisadores Associados'],
+            value='Todos'
+        ).props('no-caps rounded unelevated toggle-color="emerald-8" color="white" text-color="slate-7"').classes('shadow-sm border border-slate-200')
+
+    # Função auxiliar para desenhar cada card
+    def criar_card(pesq, associado=False):
+        borda = 'border-sky-100' if associado else 'border-emerald-100'
+        avatar_bg = 'sky-50' if associado else 'emerald-50'
+        avatar_txt = 'sky-700' if associado else 'emerald-700'
+        tit_txt = 'text-sky-700' if associado else 'text-emerald-700'
+        badge_cls = 'bg-sky-50 text-sky-700 border border-sky-200' if associado else 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+        badge_txt = 'Pesquisador Associado' if associado else 'Pesquisador HSF'
+
+        with ui.card().classes(f'w-[320px] p-6 bg-white rounded-2xl shadow-sm border {borda} hover:shadow-md transition-all flex flex-col gap-3'):
+            ui.label(badge_txt).classes(f'text-[11px] font-bold px-2.5 py-0.5 rounded-full w-fit {badge_cls}')
+
+            with ui.row().classes('w-full items-center no-wrap gap-4'):
+                ui.avatar('school', size='3.5rem', color=avatar_bg, text_color=avatar_txt).classes('shrink-0')
+                with ui.column().classes('gap-0'):
+                    ui.label(pesq['nome']).classes('text-base font-bold text-slate-800 leading-tight')
+                    ui.label(pesq['titulacao']).classes(f'text-xs font-bold {tit_txt} uppercase tracking-wide mt-1')
+
+            with ui.column().classes('gap-1 mt-1'):
+                with ui.row().classes('items-center gap-2'):
+                    ui.icon('work_outline', size='1.1rem', color='slate-400')
+                    ui.label(pesq['formacao']).classes('text-sm text-slate-600 font-medium')
+
+                if pesq.get('instituicao'):
+                    with ui.row().classes('items-center gap-2'):
+                        ui.icon('account_balance', size='1.1rem', color='slate-400')
+                        ui.label(pesq['instituicao']).classes('text-xs text-slate-500')
+
+    # Renderização dinâmica conforme o filtro escolhido
+    @ui.refreshable
+    def render_cards():
+        escolha = filtro_pesq.value
+
+        if escolha in ('Todos', 'Pesquisadores HSF'):
+            if escolha == 'Todos':
+                ui.label(f'Pesquisadores do Hospital Sofia Feldman ({len(dados_pesquisadores)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
+            with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2 mb-8'):
                 for pesq in dados_pesquisadores:
-                    # Limitamos a largura do card para w-[320px] para caberem vários na tela
-                    with ui.card().classes('w-[320px] p-6 bg-white rounded-2xl shadow-sm border border-emerald-100 hover:shadow-md transition-all flex flex-col gap-4'):
-                        
-                        with ui.row().classes('w-full items-center no-wrap gap-4'):
-                            
-                            # Ícone com tamanho maior para dar destaque
-                            ui.avatar('school', size='3.5rem', color='emerald-50', text_color='emerald-700').classes('shrink-0')
-                            
-                            # Textos
-                            with ui.column().classes('gap-0'):
-                                ui.label(pesq['nome']).classes('text-base font-bold text-slate-800 leading-tight')
-                                ui.label(pesq['titulacao']).classes('text-xs font-bold text-emerald-700 uppercase tracking-wide mt-1')
-                                
-                        # Formação colocada de forma elegante
-                        with ui.row().classes('items-center gap-2 mt-2'):
-                            ui.icon('work_outline', size='1.1rem', color='slate-400')
-                            ui.label(pesq['formacao']).classes('text-sm text-slate-600 font-medium')
+                    criar_card(pesq, associado=False)
+
+        if escolha in ('Todos', 'Pesquisadores Associados'):
+            if escolha == 'Todos':
+                ui.separator().classes('my-4')
+                ui.label(f'Pesquisadores Associados ({len(dados_associados)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
+            with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2'):
+                for pesq in dados_associados:
+                    criar_card(pesq, associado=True)
+
+    filtro_pesq.on_value_change(render_cards.refresh)
+    render_cards()
 
         # ========================================================
         # ABA 6: ENTRE EM CONTATO
