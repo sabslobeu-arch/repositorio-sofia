@@ -625,9 +625,10 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         # ABA: PESQUISADORES / EQUIPE DE ENSINO
         # ========================================================
         with ui.tab_panel(tab_pesquisadores).classes('p-4 w-full bg-slate-50/30'):
-
-            # 1. LÊ AS ABAS DIRETO DO GOOGLE SHEETS (trocando output=csv por output=xlsx)
+            
+            # 1. LÊ AS ABAS DIRETO DO GOOGLE SHEETS (busca flexível pelo nome da aba)
             link_google_xlsx = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=xlsx'
+
             def carregar_aba(excel_obj, nome_aba):
                 try:
                     df_p = pd.read_excel(excel_obj, sheet_name=nome_aba)
@@ -642,8 +643,13 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
             try:
                 xls = pd.ExcelFile(link_google_xlsx)
-                dados_pesquisadores = carregar_aba(xls, 'Pesquisadores')
-                dados_parceiros = carregar_aba(xls, 'Pesquisadores Parceiros')
+                print("ABAS ENCONTRADAS NA PLANILHA:", xls.sheet_names)
+
+                aba_parc = next((s for s in xls.sheet_names if 'parceiro' in s.lower()), None)
+                aba_pesq = next((s for s in xls.sheet_names if 'pesquisador' in s.lower() and 'parceiro' not in s.lower()), None)
+
+                dados_pesquisadores = carregar_aba(xls, aba_pesq) if aba_pesq else []
+                dados_parceiros = carregar_aba(xls, aba_parc) if aba_parc else []
             except Exception as e:
                 print(f"Erro ao acessar Google Sheets: {e}")
                 dados_pesquisadores = []
