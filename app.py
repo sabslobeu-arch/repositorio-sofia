@@ -651,7 +651,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                 ui.label('Núcleo de Ensino e Pesquisa').classes('text-xs font-bold uppercase tracking-widest text-emerald-700')
                 ui.label('Equipe de Ensino').classes('text-2xl sm:text-3xl font-bold text-slate-800')
                 ui.label(
-                    'Profissionais responsáveis pela gestão, curadoria e apoio técnico-científico do Repositório Científico Sofia Feldman.'
+                    'Profissionais responsáveis pelo programa de Pós-graduação do HSF.'
                 ).classes('text-sm text-slate-500 max-w-2xl')
 
             # 3. GRADE DE CARDS DA EQUIPE
