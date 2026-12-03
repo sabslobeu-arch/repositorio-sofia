@@ -649,7 +649,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
             # 2. CABEÇALHO INSTITUCIONAL DA ABA
             with ui.column().classes('w-full max-w-6xl mx-auto mb-8 px-2 gap-1'):
                 ui.label(
-                    'Profissionais responsáveis pelo programa de Pós-graduação do HSF.'
+                    'Profissionais Responsáveis pelo programa de Pós-graduação do HSF.'
                 ).classes('text-base font-medium text-emerald-800 max-w-2xl')
 
             # 3. GRADE DE CARDS DA EQUIPE
