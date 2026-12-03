@@ -617,8 +617,97 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         # ========================================================
         # ABA 3: EQUIPE DE ENSINO (VAZIA POR ENQUANTO)
         # ========================================================
-        with ui.tab_panel(tab_equipe).classes('p-4 w-full flex items-center justify-center h-64'):
-            ui.label('Diretório de pesquisadores em construção...').classes('text-slate-400 italic')
+        with ui.tab_panel(tab_equipe).classes('p-4 sm:p-6 w-full bg-slate-50/40'):
+
+            # 1. LÊ A ABA DA EQUIPE DE ENSINO DIRETO DO GOOGLE SHEETS
+            link_google_xlsx = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=xlsx'
+
+            def carregar_equipe(url_xlsx):
+                try:
+                    xls_eq = pd.ExcelFile(url_xlsx)
+                    # Encontra automaticamente qualquer aba que contenha "ensino" ou "equipe" no nome
+                    aba_eq = next(
+                        (s for s in xls_eq.sheet_names if 'ensino' in s.lower() or 'equipe' in s.lower()),
+                        None
+                    )
+                    if not aba_eq:
+                        print(f"Aba de Equipe não encontrada. Abas disponíveis: {xls_eq.sheet_names}")
+                        return []
+
+                    df_eq = pd.read_excel(xls_eq, sheet_name=aba_eq)
+                    df_eq.columns = [str(c).strip().upper() for c in df_eq.columns]
+                    df_eq = df_eq.fillna('')
+                    if 'NOME' in df_eq.columns:
+                        df_eq = df_eq[df_eq['NOME'].astype(str).str.strip() != '']
+                    return df_eq.to_dict('records')
+                except Exception as e:
+                    print(f"Erro ao carregar Equipe de Ensino: {e}")
+                    return []
+
+            dados_equipe = carregar_equipe(link_google_xlsx)
+
+            # 2. CABEÇALHO INSTITUCIONAL DA ABA
+            with ui.column().classes('w-full max-w-6xl mx-auto mb-8 px-2 gap-1'):
+                ui.label('Núcleo de Ensino e Pesquisa').classes('text-xs font-bold uppercase tracking-widest text-emerald-700')
+                ui.label('Equipe de Ensino').classes('text-2xl sm:text-3xl font-bold text-slate-800')
+                ui.label(
+                    'Profissionais responsáveis pela gestão, curadoria e apoio técnico-científico do Repositório Científico Sofia Feldman.'
+                ).classes('text-sm text-slate-500 max-w-2xl')
+
+            # 3. GRADE DE CARDS DA EQUIPE
+            if not dados_equipe:
+                ui.label('Nenhum integrante carregado no momento.').classes('text-slate-500 px-2')
+            else:
+                with ui.row().classes('w-full max-w-6xl mx-auto flex flex-row flex-wrap gap-6 justify-start px-2'):
+                    for membro in dados_equipe:
+                        nome = str(membro.get('NOME', '')).strip()
+                        titulacao = str(membro.get('TITULACAO', '')).strip()
+                        cargo = str(membro.get('CARGO', '')).strip()
+                        lattes = str(membro.get('LINK LATTES', '')).strip()
+
+                        # Gera as iniciais do nome para o avatar (ex: "Maria Silva" -> "MS")
+                        partes = [p for p in nome.split() if len(p) > 2]
+                        iniciais = (partes[0][0] + partes[-1][0]).upper() if len(partes) >= 2 else nome[:2].upper()
+
+                        with ui.card().classes(
+                            'w-[320px] p-0 bg-white rounded-2xl shadow-sm border border-emerald-100 '
+                            'hover:shadow-md hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col'
+                        ):
+                            # Faixa decorativa superior
+                            ui.element('div').classes('w-full h-2 bg-gradient-to-r from-emerald-700 to-teal-500')
+
+                            with ui.column().classes('p-6 w-full flex-grow gap-3'):
+                                # Avatar com iniciais + Nome + Cargo
+                                with ui.row().classes('w-full items-center no-wrap gap-4'):
+                                    with ui.element('div').classes(
+                                        'w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 '
+                                        'flex items-center justify-center shrink-0'
+                                    ):
+                                        ui.label(iniciais).classes('text-lg font-bold text-emerald-800')
+
+                                    with ui.column().classes('gap-1'):
+                                        ui.label(nome).classes('text-base font-bold text-slate-800 leading-tight')
+                                        if cargo:
+                                            ui.label(cargo).classes(
+                                                'text-[11px] font-bold px-2.5 py-0.5 rounded-full w-fit '
+                                                'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                            )
+
+                                # Titulação
+                                if titulacao:
+                                    with ui.row().classes('items-center gap-2 mt-2'):
+                                        ui.icon('school', size='1.1rem', color='emerald-700')
+                                        ui.label(titulacao).classes('text-sm text-slate-600 font-medium')
+
+                                # Rodapé com botão do Currículo Lattes
+                                if lattes and lattes.lower() != 'nan':
+                                    url_final = lattes if lattes.startswith('http') else f'https://{lattes}'
+                                    with ui.row().classes('w-full mt-auto pt-3 border-t border-slate-100'):
+                                        ui.button(
+                                            'Currículo Lattes',
+                                            icon='open_in_new',
+                                            on_click=lambda u=url_final: ui.navigate.to(u, new_tab=True)
+                                        ).props('flat dense no-caps size=sm').classes('text-emerald-700 font-bold')
        
       
         # ========================================================
