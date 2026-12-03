@@ -709,7 +709,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
        
       
         # ========================================================
-        # ABA: PESQUISADORES / EQUIPE DE ENSINO
+        # ABA: PESQUISADORES 
         # ========================================================
         with ui.tab_panel(tab_pesquisadores).classes('p-4 w-full bg-slate-50/30'):
             
@@ -744,7 +744,6 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
             # 2. CABEÇALHO E FILTRO
             with ui.row().classes('w-full items-center justify-between flex-wrap gap-4 mb-6 px-2'):
-                ui.label('Diretório de Pesquisadores').classes('text-2xl font-bold text-emerald-900')
                 filtro_pesq = ui.toggle(
                     ['Todos', 'Pesquisadores HSF', 'Pesquisadores Parceiros'],
                     value='Todos'
