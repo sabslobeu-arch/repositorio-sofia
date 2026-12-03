@@ -648,7 +648,6 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
             # 2. CABEÇALHO INSTITUCIONAL DA ABA
             with ui.column().classes('w-full max-w-6xl mx-auto mb-8 px-2 gap-1'):
-                ui.label('Núcleo de Ensino e Pesquisa').classes('text-xs font-bold uppercase tracking-widest text-emerald-700')
                 ui.label('Equipe de Ensino').classes('text-2xl sm:text-3xl font-bold text-slate-800')
                 ui.label(
                     'Profissionais responsáveis pelo programa de Pós-graduação do HSF.'
