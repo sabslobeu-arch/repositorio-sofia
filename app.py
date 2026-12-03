@@ -833,7 +833,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
 # Inicialização do Servidor para o Render
 port = int(os.environ.get('PORT', 8080))
-ui.run(port=port, host='0.0.0.0', title='Repositório Sofia', reload=False)
+ui.run(port=port, host='0.0.0.0', title='Repositório Sofia', favicon='logo-sofiafeldman.ico', reload=False)
 
 # --- RODAPÉ COM O LINK DA LGPD ---
 with ui.row().classes('w-full justify-center items-center gap-4 py-8 mt-12 border-t border-slate-200 text-slate-400 text-xs'):
