@@ -648,7 +648,6 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
             # 2. CABEÇALHO INSTITUCIONAL DA ABA
             with ui.column().classes('w-full max-w-6xl mx-auto mb-8 px-2 gap-1'):
-                ui.label('Equipe de Ensino').classes('text-sm font-medium text-teal-800 max-w-2xl')
                 ui.label(
                     'Profissionais responsáveis pelo programa de Pós-graduação do HSF.'
                 ).classes('text-sm font-medium text-emerald-800 max-w-2xl')
@@ -835,7 +834,34 @@ port = int(os.environ.get('PORT', 8080))
 ui.run(port=port, host='0.0.0.0', title='Repositório Sofia', favicon='logo-sofiafeldman.ico', reload=False)
 
 # --- RODAPÉ COM O LINK DA LGPD ---
-with ui.row().classes('w-full justify-center items-center gap-4 py-8 mt-12 border-t border-slate-200 text-slate-400 text-xs'):
-    ui.label('© 2026 Hospital Sofia Feldman - Repositório Institucional')
-    ui.label('|')
-    ui.button('TERMOS DE USO E LGPD', on_click=modal_lgpd.open).props('flat dense').classes('text-emerald-700 hover:text-emerald-900 underline lowercase font-bold')
+# RODAPÉ INSTITUCIONAL (Pós-Graduação e Biblioteca)
+with ui.element('footer').classes('w-full bg-emerald-950 text-emerald-50 mt-12 border-t-4 border-emerald-600'):
+    with ui.row().classes('w-full max-w-6xl mx-auto px-6 py-8 items-start justify-between flex-wrap gap-6'):
+
+        # Identificação do Repositório
+        with ui.column().classes('gap-1 max-w-md'):
+            ui.label('Repositório Científico Sofia Feldman (RCSF)').classes('text-base font-bold text-white')
+            ui.label('Hospital Sofia Feldman • Belo Horizonte, MG').classes('text-xs text-emerald-200/80')
+
+        # Contatos (Pós-Graduação e Biblioteca)
+        with ui.row().classes('gap-8 flex-wrap'):
+
+            # E-mail da Pós-Graduação
+            with ui.column().classes('gap-1'):
+                ui.label('Pós-Graduação').classes('text-xs font-bold uppercase tracking-wider text-emerald-300')
+                with ui.row().classes('items-center gap-2'):
+                    ui.icon('mail', size='1rem', color='emerald-300')
+                    ui.link(
+                        'posgraduacao@sofiafeldman.org.br',
+                        'mailto:posgraduacao@sofiafeldman.org.br'
+                    ).classes('text-sm text-white hover:text-emerald-200 no-underline')
+
+            # E-mail da Biblioteca
+            with ui.column().classes('gap-1'):
+                ui.label('Biblioteca').classes('text-xs font-bold uppercase tracking-wider text-emerald-300')
+                with ui.row().classes('items-center gap-2'):
+                    ui.icon('local_library', size='1rem', color='emerald-300')
+                    ui.link(
+                        'biblioteca@sofiafeldman.org.br',
+                        'mailto:biblioteca@sofiafeldman.org.br'
+                    ).classes('text-sm text-white hover:text-emerald-200 no-underline')
