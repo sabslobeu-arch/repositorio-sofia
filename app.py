@@ -627,8 +627,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         with ui.tab_panel(tab_pesquisadores).classes('p-4 w-full bg-slate-50/30'):
 
             # 1. LÊ AS ABAS DIRETO DO GOOGLE SHEETS (trocando output=csv por output=xlsx)
-            link_google_xlsx = link_google_csv.strip().replace('output=csv', 'output=xlsx')
-
+            link_google_xlsx = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=xlsx'
             def carregar_aba(excel_obj, nome_aba):
                 try:
                     df_p = pd.read_excel(excel_obj, sheet_name=nome_aba)
