@@ -834,34 +834,63 @@ port = int(os.environ.get('PORT', 8080))
 ui.run(port=port, host='0.0.0.0', title='Repositório Sofia', favicon='logo-sofiafeldman.ico', reload=False)
 
 # --- RODAPÉ COM O LINK DA LGPD ---
-# RODAPÉ INSTITUCIONAL (Pós-Graduação e Biblioteca)
-with ui.element('footer').classes('w-full bg-emerald-950 text-emerald-50 mt-12 border-t-4 border-emerald-600'):
+# JANELA DE TERMOS E LGPD (abre ao clicar no rodapé)
+with ui.dialog() as dialog_lgpd, ui.card().classes('max-w-lg p-6 rounded-2xl'):
+    with ui.row().classes('w-full items-center justify-between mb-2'):
+        ui.label('Termos de Uso e LGPD').classes('text-lg font-bold text-emerald-900')
+        ui.button(icon='close', on_click=dialog_lgpd.close).props('flat round dense color="slate-6"')
+
+    ui.separator().classes('mb-4')
+
+    ui.label(
+        'O Repositório Científico Sofia Feldman (RCSF) tem finalidade exclusivamente acadêmica, '
+        'científica e institucional, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD).'
+    ).classes('text-sm text-slate-700 leading-relaxed mb-3')
+
+    ui.label(
+        'Os dados exibidos referem-se apenas à produção científica, titulação e vínculos acadêmicos '
+        'de acesso público. Nenhum dado pessoal sensível é exposto ou comercializado. Para solicitações '
+        'de atualização ou remoção de informações, entre em contato pelos e-mails institucionais no rodapé.'
+    ).classes('text-sm text-slate-600 leading-relaxed mb-4')
+
+    with ui.row().classes('w-full justify-end'):
+        ui.button('Fechar', on_click=dialog_lgpd.close).props('unelevated no-caps color="emerald-8"')
+
+# RODAPÉ INSTITUCIONAL (sem cor de fundo + Termos e LGPD + e-mails)
+with ui.element('footer').classes('w-full bg-transparent text-slate-700 mt-12 border-t border-slate-200'):
     with ui.row().classes('w-full max-w-6xl mx-auto px-6 py-8 items-start justify-between flex-wrap gap-6'):
 
-        # Identificação do Repositório
+        # Identificação do Repositório + Botão Termos e LGPD
         with ui.column().classes('gap-1 max-w-md'):
-            ui.label('Repositório Científico Sofia Feldman (RCSF)').classes('text-base font-bold text-white')
-            ui.label('Hospital Sofia Feldman • Belo Horizonte, MG').classes('text-xs text-emerald-200/80')
+            ui.label('Repositório Científico Sofia Feldman (RCSF)').classes('text-base font-bold text-slate-800')
+            ui.label('Hospital Sofia Feldman • Belo Horizonte, MG').classes('text-xs text-slate-500')
+
+            with ui.row().classes('items-center gap-1 mt-2'):
+                ui.icon('verified_user', size='0.95rem', color='emerald-700')
+                ui.button(
+                    'Termos e LGPD',
+                    on_click=dialog_lgpd.open
+                ).props('flat dense no-caps size=sm').classes('text-xs font-semibold text-emerald-800 p-0')
 
         # Contatos (Pós-Graduação e Biblioteca)
         with ui.row().classes('gap-8 flex-wrap'):
 
             # E-mail da Pós-Graduação
             with ui.column().classes('gap-1'):
-                ui.label('Pós-Graduação').classes('text-xs font-bold uppercase tracking-wider text-emerald-300')
+                ui.label('Pós-Graduação').classes('text-xs font-bold uppercase tracking-wider text-emerald-800')
                 with ui.row().classes('items-center gap-2'):
-                    ui.icon('mail', size='1rem', color='emerald-300')
+                    ui.icon('mail', size='1rem', color='emerald-700')
                     ui.link(
                         'posgraduacao@sofiafeldman.org.br',
                         'mailto:posgraduacao@sofiafeldman.org.br'
-                    ).classes('text-sm text-white hover:text-emerald-200 no-underline')
+                    ).classes('text-sm text-slate-700 hover:text-emerald-700 no-underline')
 
             # E-mail da Biblioteca
             with ui.column().classes('gap-1'):
-                ui.label('Biblioteca').classes('text-xs font-bold uppercase tracking-wider text-emerald-300')
+                ui.label('Biblioteca').classes('text-xs font-bold uppercase tracking-wider text-emerald-800')
                 with ui.row().classes('items-center gap-2'):
-                    ui.icon('local_library', size='1rem', color='emerald-300')
+                    ui.icon('local_library', size='1rem', color='emerald-700')
                     ui.link(
                         'biblioteca@sofiafeldman.org.br',
                         'mailto:biblioteca@sofiafeldman.org.br'
-                    ).classes('text-sm text-white hover:text-emerald-200 no-underline')
+                    ).classes('text-sm text-slate-700 hover:text-emerald-700 no-underline')
