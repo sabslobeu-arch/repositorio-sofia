@@ -620,107 +620,106 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         with ui.tab_panel(tab_equipe).classes('p-4 w-full flex items-center justify-center h-64'):
             ui.label('Diretório de pesquisadores em construção...').classes('text-slate-400 italic')
        
-        # ========================================================
-        # ABA 5: LISTA DE PESQUISADORES
-        # ========================================================
+      
         # ========================================================
         # ABA: PESQUISADORES / EQUIPE DE ENSINO
         # ========================================================
         with ui.tab_panel(tab_pesquisadores).classes('p-4 w-full bg-slate-50/30'):
 
-            # 1. PESQUISADORES DO HOSPITAL SOFIA FELDMAN
-            dados_pesquisadores = [
-                {'nome': 'Andrezza Lopes', 'formacao': 'Médica GO', 'titulacao': 'Doutora'},
-                {'nome': 'Aryanne Gabriele Policarpo', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Camilla Lorraine Moura Dias', 'formacao': 'Enfermeira Neonatal', 'titulacao': 'Mestre'},
-                {'nome': 'Cintia Ribeiro Santos', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Cristiane Alessandra da Silva', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Danubia Mariane Barbosa Jardim de Carvalho', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Doutora'},
-                {'nome': 'Debora Lucas Viana Goncalves', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Elisa Lima e Silva', 'formacao': 'Enfermeira Intensivista', 'titulacao': 'Mestre'},
-                {'nome': 'Flavia A F L. Silva', 'formacao': 'Fonoaudióloga', 'titulacao': 'Doutora'},
-                {'nome': 'Lorena Azevedo Correia', 'formacao': 'Terapeuta Ocupacional', 'titulacao': 'Mestre'},
-                {'nome': 'Lorena Oliveira Nogueira', 'formacao': 'Nutricionista', 'titulacao': 'Mestre'},
-                {'nome': 'Marília A. R. Oliveira Santos', 'formacao': 'Assistente Social', 'titulacao': 'Mestre'},
-                {'nome': 'Patrícia Rodrigues Da Costa', 'formacao': 'Terapeuta Ocupacional', 'titulacao': 'Mestre'},
-                {'nome': 'Regina Célia Coelho de Moraes', 'formacao': 'Nutricionista', 'titulacao': 'Mestre'},
-                {'nome': 'Solange Clessêncio Ferreira Diniz', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Doutora'},
-                {'nome': 'Tatiana Coelho Lopes', 'formacao': 'Fisioterapeuta', 'titulacao': 'Pós-Doutora'},
-                {'nome': 'Barbara Barroso Siqueira', 'formacao': 'Enfermeira Obstétrica', 'titulacao': 'Mestre'},
-                {'nome': 'Caroline Reis', 'formacao': 'Médica', 'titulacao': 'Mestre'},
-                {'nome': 'Tânia Antunes Carvalho', 'formacao': 'Médica', 'titulacao': 'Mestre'},
-                {'nome': 'Diego Alcântara Alves', 'formacao': 'Enfermeiro Obstétrico', 'titulacao': 'Mestre'},
-            ]
-        
-            # 2. PESQUISADORES ASSOCIADOS (adicione os nomes reais aqui)
-            dados_associados = [
-                {
-                    'nome': 'Nome do Pesquisador Associado',
-                    'formacao': 'Enfermeiro / Médico',
-                    'titulacao': 'Doutor',
-                    'instituicao': 'UFMG'  # campo opcional
-                },
-            ]
-        
-            # Cabeçalho e filtro
+            # 1. LÊ AS ABAS DIRETO DO GOOGLE SHEETS (trocando output=csv por output=xlsx)
+            link_google_xlsx = link_google_csv.strip().replace('output=csv', 'output=xlsx')
+
+            def carregar_aba(excel_obj, nome_aba):
+                try:
+                    df_p = pd.read_excel(excel_obj, sheet_name=nome_aba)
+                    df_p.columns = [str(c).strip().upper() for c in df_p.columns]
+                    df_p = df_p.fillna('')
+                    if 'NOME' in df_p.columns:
+                        df_p = df_p[df_p['NOME'].astype(str).str.strip() != '']
+                    return df_p.to_dict('records')
+                except Exception as e:
+                    print(f"Aviso ao carregar aba '{nome_aba}': {e}")
+                    return []
+
+            try:
+                xls = pd.ExcelFile(link_google_xlsx)
+                dados_pesquisadores = carregar_aba(xls, 'Pesquisadores')
+                dados_parceiros = carregar_aba(xls, 'Pesquisadores Parceiros')
+            except Exception as e:
+                print(f"Erro ao acessar Google Sheets: {e}")
+                dados_pesquisadores = []
+                dados_parceiros = []
+
+            # 2. CABEÇALHO E FILTRO
             with ui.row().classes('w-full items-center justify-between flex-wrap gap-4 mb-6 px-2'):
                 ui.label('Diretório de Pesquisadores').classes('text-2xl font-bold text-emerald-900')
                 filtro_pesq = ui.toggle(
-                    ['Todos', 'Pesquisadores HSF', 'Pesquisadores Associados'],
+                    ['Todos', 'Pesquisadores HSF', 'Pesquisadores Parceiros'],
                     value='Todos'
                 ).props('no-caps rounded unelevated toggle-color="emerald-8" color="white" text-color="slate-7"').classes('shadow-sm border border-slate-200')
-        
-            # Função auxiliar para desenhar cada card
-            def criar_card(pesq, associado=False):
-                borda = 'border-sky-100' if associado else 'border-emerald-100'
-                avatar_bg = 'sky-50' if associado else 'emerald-50'
-                avatar_txt = 'sky-700' if associado else 'emerald-700'
-                tit_txt = 'text-sky-700' if associado else 'text-emerald-700'
-                badge_cls = 'bg-sky-50 text-sky-700 border border-sky-200' if associado else 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                badge_txt = 'Pesquisador Associado' if associado else 'Pesquisador HSF'
-        
+
+            # 3. FUNÇÃO PARA DESENHAR CADA CARD
+            def criar_card(pesq, parceiro=False):
+                borda = 'border-sky-100' if parceiro else 'border-emerald-100'
+                avatar_bg = 'sky-50' if parceiro else 'emerald-50'
+                avatar_txt = 'sky-700' if parceiro else 'emerald-700'
+                tit_txt = 'text-sky-700' if parceiro else 'text-emerald-700'
+                badge_cls = 'bg-sky-50 text-sky-700 border border-sky-200' if parceiro else 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                badge_txt = 'Pesquisador Parceiro' if parceiro else 'Pesquisador HSF'
+                btn_txt = 'text-sky-700' if parceiro else 'text-emerald-700'
+
+                nome = str(pesq.get('NOME', '')).strip()
+                titulacao = str(pesq.get('TITULACAO', '')).strip()
+                formacao = str(pesq.get('FORMACAO', '')).strip()
+                lattes = str(pesq.get('LINK LATTES', '')).strip()
+
                 with ui.card().classes(f'w-[320px] p-6 bg-white rounded-2xl shadow-sm border {borda} hover:shadow-md transition-all flex flex-col gap-3'):
                     ui.label(badge_txt).classes(f'text-[11px] font-bold px-2.5 py-0.5 rounded-full w-fit {badge_cls}')
-        
+
                     with ui.row().classes('w-full items-center no-wrap gap-4'):
                         ui.avatar('school', size='3.5rem', color=avatar_bg, text_color=avatar_txt).classes('shrink-0')
                         with ui.column().classes('gap-0'):
-                            ui.label(pesq['nome']).classes('text-base font-bold text-slate-800 leading-tight')
-                            ui.label(pesq['titulacao']).classes(f'text-xs font-bold {tit_txt} uppercase tracking-wide mt-1')
-        
-                    with ui.column().classes('gap-1 mt-1'):
-                        with ui.row().classes('items-center gap-2'):
+                            ui.label(nome).classes('text-base font-bold text-slate-800 leading-tight')
+                            if titulacao:
+                                ui.label(titulacao).classes(f'text-xs font-bold {tit_txt} uppercase tracking-wide mt-1')
+
+                    if formacao:
+                        with ui.row().classes('items-center gap-2 mt-1'):
                             ui.icon('work_outline', size='1.1rem', color='slate-400')
-                            ui.label(pesq['formacao']).classes('text-sm text-slate-600 font-medium')
-        
-                        if pesq.get('instituicao'):
-                            with ui.row().classes('items-center gap-2'):
-                                ui.icon('account_balance', size='1.1rem', color='slate-400')
-                                ui.label(pesq['instituicao']).classes('text-xs text-slate-500')
-        
-            # Renderização dinâmica conforme o filtro escolhido
+                            ui.label(formacao).classes('text-sm text-slate-600 font-medium')
+
+                    # Botão do Lattes (só aparece se houver link preenchido)
+                    if lattes and lattes.lower() != 'nan':
+                        url_final = lattes if lattes.startswith('http') else f'https://{lattes}'
+                        with ui.row().classes('w-full mt-auto pt-3 border-t border-slate-100'):
+                            ui.button(
+                                'Currículo Lattes',
+                                icon='open_in_new',
+                                on_click=lambda u=url_final: ui.navigate.to(u, new_tab=True)
+                            ).props('flat dense no-caps size=sm').classes(f'{btn_txt} font-bold')
+
+            # 4. RENDERIZAÇÃO DINÂMICA CONFORME O FILTRO
             @ui.refreshable
             def render_cards():
                 escolha = filtro_pesq.value
-        
+
                 if escolha in ('Todos', 'Pesquisadores HSF'):
                     if escolha == 'Todos':
                         ui.label(f'Pesquisadores do Hospital Sofia Feldman ({len(dados_pesquisadores)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
                     with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2 mb-8'):
                         for pesq in dados_pesquisadores:
-                            criar_card(pesq, associado=False)
-        
-                if escolha in ('Todos', 'Pesquisadores Associados'):
+                            criar_card(pesq, parceiro=False)
+
+                if escolha in ('Todos', 'Pesquisadores Parceiros'):
                     if escolha == 'Todos':
                         ui.separator().classes('my-4')
-                        ui.label(f'Pesquisadores Associados ({len(dados_associados)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
+                        ui.label(f'Pesquisadores Parceiros ({len(dados_parceiros)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
                     with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2'):
-                        for pesq in dados_associados:
-                            criar_card(pesq, associado=True)
-        
+                        for pesq in dados_parceiros:
+                            criar_card(pesq, parceiro=True)
+
             filtro_pesq.on_value_change(render_cards.refresh)
             render_cards()
-
         # ========================================================
         # ABA 6: ENTRE EM CONTATO
         # ========================================================
