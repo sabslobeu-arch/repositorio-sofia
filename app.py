@@ -116,7 +116,11 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         with ui.tab_panel(tab_busca).classes('p-0 pt-8'):
             with ui.column().classes('w-full gap-6 max-w-5xl mx-auto'):
             
-                # JANELA INSTITUCIONAL: SOBRE O RCSF
+                # =========================================================
+                # JANELAS (DIALOGS) DOS SLIDES DO CARROSSEL
+                # =========================================================
+
+                # JANELA 1: SOBRE O RCSF
                 with ui.dialog() as dialog_sobre, ui.card().classes('max-w-lg p-6 rounded-2xl'):
                     with ui.row().classes('w-full items-center justify-between mb-2'):
                         ui.label('Sobre o Repositório Científico Sofia Feldman').classes('text-lg font-bold text-emerald-900')
@@ -132,7 +136,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
                     ui.label(
                         'De acesso aberto e gratuito, o acervo contempla trabalhos de conclusão de curso (TCCs), '
-                        'dissertações, teses, artigos e protocolos produzidos por residentes, pós-graduandos, '
+                        'dissertações, teses, artigos produzidos por residentes, pós-graduandos, '
                         'profissionais da instituição e pesquisadores parceiros, fortalecendo o ensino, a pesquisa '
                         'e a assistência humanizada no SUS.'
                     ).classes('text-sm text-slate-600 leading-relaxed mb-4')
@@ -140,7 +144,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     with ui.row().classes('w-full justify-end'):
                         ui.button('Fechar', on_click=dialog_sobre.close).props('unelevated no-caps color="emerald-8"')
 
-                # JANELA FORMAL: SUBMISSÃO DE TRABALHOS
+                # JANELA 2: SUBMISSÃO DE TRABALHOS
                 with ui.dialog() as dialog_submissao, ui.card().classes('max-w-lg p-6 rounded-2xl'):
                     with ui.row().classes('w-full items-center justify-between mb-2'):
                         ui.label('Submissão de Trabalhos ao RCSF').classes('text-lg font-bold text-emerald-900')
@@ -166,8 +170,76 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         ).classes('text-sm font-semibold text-emerald-800 hover:underline')
                         ui.button('Fechar', on_click=dialog_submissao.close).props('unelevated no-caps color="emerald-8"')
 
+                # JANELA 3: ÚLTIMAS PUBLICAÇÕES (puxa automaticamente do df)
+                with ui.dialog() as dialog_ultimas, ui.card().classes('max-w-lg w-full p-6 rounded-2xl'):
+                    with ui.row().classes('w-full items-center justify-between mb-2'):
+                        ui.label('Últimas Publicações no Acervo').classes('text-lg font-bold text-emerald-900')
+                        ui.button(icon='close', on_click=dialog_ultimas.close).props('flat round dense color="slate-6"')
+
+                    ui.separator().classes('mb-4')
+
+                    ui.label(
+                        'Confira as produções científicas mais recentes incorporadas ao Repositório Científico Sofia Feldman:'
+                    ).classes('text-sm text-slate-600 mb-3')
+
+                    with ui.column().classes('w-full gap-3 mb-4'):
+                        if not df.empty:
+                            ultimos = df.tail(3).iloc[::-1]
+                            for _, item in ultimos.iterrows():
+                                titulo = str(item.get('titulo', '')).strip()
+                                autores = str(item.get('autores', '')).strip()
+                                ano = str(item.get('ano', '')).strip()
+
+                                if not titulo or titulo.lower() == 'nan':
+                                    titulo = 'Título não informado'
+                                if autores.lower() == 'nan':
+                                    autores = ''
+                                if ano.lower() == 'nan':
+                                    ano = ''
+                                elif ano.endswith('.0'):
+                                    ano = ano[:-2]
+
+                                with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
+                                    ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
+                                    detalhe = ' • '.join(p for p in [autores, ano] if p)
+                                    if detalhe:
+                                        ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
+                        else:
+                            ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
+
+                    with ui.row().classes('w-full justify-end'):
+                        ui.button('Fechar', on_click=dialog_ultimas.close).props('unelevated no-caps color="emerald-8"')
+
+                # JANELA 4: PESQUISA NO HSF E COMITÊ DE ÉTICA (CEP)
+                with ui.dialog() as dialog_cep, ui.card().classes('max-w-lg p-6 rounded-2xl'):
+                    with ui.row().classes('w-full items-center justify-between mb-2'):
+                        ui.label('Pesquisa no HSF e Comitê de Ética (CEP)').classes('text-lg font-bold text-emerald-900')
+                        ui.button(icon='close', on_click=dialog_cep.close).props('flat round dense color="slate-6"')
+
+                    ui.separator().classes('mb-4')
+
+                    ui.label(
+                        'Todas as pesquisas envolvendo seres humanos a serem desenvolvidas no âmbito do '
+                        'Hospital Sofia Feldman devem ser submetidas e aprovadas previamente pelo Comitê de Ética '
+                        'em Pesquisa (CEP/HSF), conforme as resoluções vigentes do Conselho Nacional de Saúde.'
+                    ).classes('text-sm text-slate-700 leading-relaxed mb-3')
+
+                    ui.label(
+                        'Acesse a página oficial do CEP no portal do Hospital Sofia Feldman para consultar '
+                        'o calendário de reuniões, documentos necessários, fluxos de submissão e contatos.'
+                    ).classes('text-sm text-slate-600 leading-relaxed mb-4')
+
+                    with ui.row().classes('w-full items-center justify-between pt-1'):
+                        ui.button(
+                            'Acessar página do CEP',
+                            icon='open_in_new',
+                            on_click=lambda: ui.navigate.to('https://sofiafeldman.org.br/comite-etica-pesquisa/', new_tab=True)
+                        ).props('unelevated no-caps rounded color="emerald-7"')
+                        ui.button('Fechar', on_click=dialog_cep.close).props('flat no-caps color="slate-7"')
+
+                # =========================================================
                 # CARROSSEL DE DESTAQUES (4 SLIDES)
-                # CARROSSEL DE DESTAQUES (4 SLIDES)
+                # =========================================================
                 with ui.carousel(animated=True, arrows=True, navigation=True).props(
                     'autoplay=5000 infinite transition-prev="slide-right" transition-next="slide-left" control-color="white"'
                 ).classes('w-full h-56 sm:h-60 rounded-2xl shadow-md overflow-hidden mb-6 bg-emerald-600'):
@@ -202,34 +274,34 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 on_click=dialog_submissao.open
                             ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
 
-                    # SLIDE 3: Diretório de Pesquisadores
+                    # SLIDE 3: Últimas Publicações
                     with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('PRODUÇÃO CIENTÍFICA').classes('text-xs font-bold tracking-widest text-emerald-100')
-                                ui.label('Diretório de Pesquisadores').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label('NOVIDADES NO ACERVO').classes('text-xs font-bold tracking-widest text-emerald-100')
+                                ui.label('Últimas Publicações').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
                                 ui.label(
-                                    'Conheça os pesquisadores do HSF, colaboradores parceiros e acesse seus currículos Lattes.'
+                                    'Acompanhe os trabalhos científicos, TCCs e artigos recém-publicados no repositório.'
                                 ).classes('text-sm text-white/95 mt-1')
                             ui.button(
-                                'Acessar Diretório',
-                                icon='school',
-                                on_click=lambda: tabs.set_value(tab_pesquisadores)
+                                'Ver Recentes',
+                                icon='auto_stories',
+                                on_click=dialog_ultimas.open
                             ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
 
-                    # SLIDE 4: Programa de Pós-Graduação
+                    # SLIDE 4: Pesquisa no HSF / Comitê de Ética (CEP)
                     with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-500 to-emerald-600 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('ENSINO E PESQUISA').classes('text-xs font-bold tracking-widest text-emerald-100')
-                                ui.label('Programa de Pós-Graduação').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label('ÉTICA E PESQUISA').classes('text-xs font-bold tracking-widest text-emerald-100')
+                                ui.label('Pesquisa no HSF e CEP').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
                                 ui.label(
-                                    'Conheça a equipe de ensino responsável pela gestão e apoio técnico-científico do HSF.'
+                                    'Consulte as diretrizes do Comitê de Ética em Pesquisa para desenvolver estudos no hospital.'
                                 ).classes('text-sm text-white/95 mt-1')
                             ui.button(
-                                'Conhecer Equipe',
-                                icon='groups',
-                                on_click=lambda: tabs.set_value(tab_equipe)
+                                'Saiba Mais',
+                                icon='verified_user',
+                                on_click=dialog_cep.open
                             ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
                 # 1. BARRA DE PESQUISA PRINCIPAL
                 with ui.card().classes('w-full p-2 bg-white rounded-full shadow-md border border-emerald-100'):
