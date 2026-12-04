@@ -271,72 +271,73 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         ).props('unelevated no-caps rounded color="teal-8" text-color="white"').classes('font-semibold px-4 !bg-emerald-700 !text-white shadow-sm')
                         ui.button('Fechar', on_click=dialog_cep.close).props('flat no-caps color="slate-7"')
 
+    
                 # =========================================================
-                # CARROSSEL DE DESTAQUES (4 SLIDES)
+                # CARROSSEL DE DESTAQUES (4 SLIDES - PALETA CONFORTÁVEL)
                 # =========================================================
                 with ui.carousel(animated=True, arrows=True, navigation=True).props(
-                    'autoplay=5000 infinite transition-prev="slide-right" transition-next="slide-left" control-color="white"'
-                ).classes('w-full h-56 sm:h-60 rounded-2xl shadow-md overflow-hidden mb-6 bg-emerald-600'):
+                    'autoplay=6000 infinite transition-prev="slide-right" transition-next="slide-left" control-color="white"'
+                ).classes('w-full h-56 sm:h-60 rounded-2xl shadow-sm overflow-hidden mb-6 bg-teal-900'):
 
                     # SLIDE 1: Sobre o Repositório
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-600 to-teal-500 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-900 via-teal-800 to-slate-800 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('ACESSO ABERTO • HOSPITAL SOFIA FELDMAN').classes('text-xs font-bold tracking-widest text-emerald-100')
-                                ui.label('Bem-vindo ao RCSF').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label('ACESSO ABERTO • HOSPITAL SOFIA FELDMAN').classes('text-xs font-semibold tracking-widest text-teal-200/90')
+                                ui.label('Bem-vindo ao RCSF').classes('text-2xl sm:text-3xl font-bold text-slate-50 leading-tight')
                                 ui.label(
                                     'Conheça a plataforma dedicada à preservação e divulgação da produção científica e acadêmica do HSF.'
-                                ).classes('text-sm text-white/95 mt-1')
+                                ).classes('text-sm text-slate-200 mt-1')
                             ui.button(
                                 'Sobre o Repositório',
                                 icon='info',
                                 on_click=dialog_sobre.open
-                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
+                            ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
 
                     # SLIDE 2: Como Submeter seu Trabalho
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-600 to-emerald-500 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-slate-800 via-teal-900 to-emerald-900 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('SUBMISSÃO DE PRODUÇÕES').classes('text-xs font-bold tracking-widest text-emerald-100')
-                                ui.label('Como Submeter seu Trabalho').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label('SUBMISSÃO DE PRODUÇÕES').classes('text-xs font-semibold tracking-widest text-teal-200/90')
+                                ui.label('Como Submeter seu Trabalho').classes('text-2xl sm:text-3xl font-bold text-slate-50 leading-tight')
                                 ui.label(
                                     'Envie seu TCC, artigo ou dissertação para compor o acervo científico do Hospital Sofia Feldman.'
-                                ).classes('text-sm text-white/95 mt-1')
+                                ).classes('text-sm text-slate-200 mt-1')
                             ui.button(
                                 'Ver Orientações',
                                 icon='upload_file',
                                 on_click=dialog_submissao.open
-                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
+                            ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
 
                     # SLIDE 3: Últimas Publicações
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-800 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('NOVIDADES NO ACERVO').classes('text-xs font-bold tracking-widest text-emerald-100')
-                                ui.label('Últimas Publicações').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label('NOVIDADES NO ACERVO').classes('text-xs font-semibold tracking-widest text-teal-200/90')
+                                ui.label('Últimas Publicações').classes('text-2xl sm:text-3xl font-bold text-slate-50 leading-tight')
                                 ui.label(
                                     'Acompanhe os trabalhos científicos, TCCs e artigos recém-publicados no repositório.'
-                                ).classes('text-sm text-white/95 mt-1')
+                                ).classes('text-sm text-slate-200 mt-1')
                             ui.button(
                                 'Ver Recentes',
                                 icon='auto_stories',
                                 on_click=abrir_ultimas_publicacoes
-                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
+                            ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
 
                     # SLIDE 4: Pesquisa no HSF / Comitê de Ética (CEP)
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-500 to-emerald-600 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-950 via-teal-900 to-slate-800 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('ÉTICA E PESQUISA').classes('text-xs font-bold tracking-widest text-emerald-100')
-                                ui.label('Pesquisa no HSF e CEP').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label('ÉTICA E PESQUISA').classes('text-xs font-semibold tracking-widest text-teal-200/90')
+                                ui.label('Pesquisa no HSF e CEP').classes('text-2xl sm:text-3xl font-bold text-slate-50 leading-tight')
                                 ui.label(
                                     'Consulte as diretrizes do Comitê de Ética em Pesquisa para desenvolver estudos no hospital.'
-                                ).classes('text-sm text-white/95 mt-1')
+                                ).classes('text-sm text-slate-200 mt-1')
                             ui.button(
                                 'Saiba Mais',
                                 icon='verified_user',
                                 on_click=dialog_cep.open
-                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
+                            ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
                 # 1. BARRA DE PESQUISA PRINCIPAL
                 with ui.card().classes('w-full p-2 bg-white rounded-full shadow-md border border-emerald-100'):
                     with ui.row().classes('w-full items-center no-wrap pl-4'):
