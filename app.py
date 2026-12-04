@@ -197,10 +197,14 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     for c in df_ultimas.columns
                                 ]
 
-                                # Encontra automaticamente as colunas mesmo com nomes compostos
+                                # Encontra automaticamente as colunas
                                 col_titulo = next((c for c in df_ultimas.columns if 'titul' in c), None)
                                 col_autor = next((c for c in df_ultimas.columns if 'autor' in c), None)
                                 col_ano = next((c for c in df_ultimas.columns if 'ano' in c), None)
+                                col_link = next(
+                                    (c for c in df_ultimas.columns if any(k in c for k in ['link', 'url', 'pdf', 'acesso', 'arquivo'])),
+                                    None
+                                )
 
                                 if not col_titulo:
                                     ui.label(f'Colunas encontradas: {list(df_ultimas.columns)}').classes('text-xs text-red-600')
@@ -212,6 +216,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                             titulo = str(item.get(col_titulo, '')).strip()
                                             autores = str(item.get(col_autor, '')).strip() if col_autor else ''
                                             ano = str(item.get(col_ano, '')).strip() if col_ano else ''
+                                            link = str(item.get(col_link, '')).strip() if col_link else ''
 
                                             if autores.lower() == 'nan':
                                                 autores = ''
@@ -219,12 +224,20 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                 ano = ''
                                             elif ano.endswith('.0'):
                                                 ano = ano[:-2]
+                                            if link.lower() == 'nan':
+                                                link = ''
 
                                             with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
                                                 ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
                                                 detalhe = ' • '.join(p for p in [autores, ano] if p)
                                                 if detalhe:
                                                     ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
+                                                if link:
+                                                    ui.button(
+                                                        'Acesse aqui o trabalho',
+                                                        icon='open_in_new',
+                                                        on_click=lambda u=link: ui.navigate.to(u, new_tab=True)
+                                                    ).props('unelevated no-caps rounded size="sm" color="emerald-7"').classes('mt-2 self-start')
                                     else:
                                         ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
                             except Exception as e:
