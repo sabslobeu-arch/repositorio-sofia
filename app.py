@@ -189,35 +189,44 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         container_ultimas.clear()
                         with container_ultimas:
                             try:
-                                df_ultimas = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv')
-                                # Normaliza os nomes das colunas (tira espaços, acentos e deixa minúsculo)
+                                df_ultimas = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv ').dropna(how='all')
                                 df_ultimas.columns = [
-                                    str(c).strip().lower().replace('í', 'i').replace('á', 'a').replace('ã', 'a').replace('é', 'e').replace('ó', 'o')
+                                    str(c).strip().lower()
+                                    .replace('í', 'i').replace('á', 'a').replace('ã', 'a')
+                                    .replace('é', 'e').replace('ó', 'o').replace('ç', 'c')
                                     for c in df_ultimas.columns
                                 ]
-                                if not df_ultimas.empty:
-                                    ultimos = df_ultimas.tail(3).iloc[::-1]
-                                    for _, item in ultimos.iterrows():
-                                        titulo = str(item.get('titulo', '')).strip()
-                                        autores = str(item.get('autores', item.get('autor', ''))).strip()
-                                        ano = str(item.get('ano', '')).strip()
 
-                                        if not titulo or titulo.lower() == 'nan':
-                                            titulo = 'Título não informado'
-                                        if autores.lower() == 'nan':
-                                            autores = ''
-                                        if ano.lower() == 'nan':
-                                            ano = ''
-                                        elif ano.endswith('.0'):
-                                            ano = ano[:-2]
+                                # Encontra automaticamente as colunas mesmo com nomes compostos
+                                col_titulo = next((c for c in df_ultimas.columns if 'titul' in c), None)
+                                col_autor = next((c for c in df_ultimas.columns if 'autor' in c), None)
+                                col_ano = next((c for c in df_ultimas.columns if 'ano' in c), None)
 
-                                        with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
-                                            ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
-                                            detalhe = ' • '.join(p for p in [autores, ano] if p)
-                                            if detalhe:
-                                                ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
+                                if not col_titulo:
+                                    ui.label(f'Colunas encontradas: {list(df_ultimas.columns)}').classes('text-xs text-red-600')
                                 else:
-                                    ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
+                                    df_validos = df_ultimas[df_ultimas[col_titulo].notna() & (df_ultimas[col_titulo].astype(str).str.strip() != '')]
+                                    if not df_validos.empty:
+                                        ultimos = df_validos.tail(3).iloc[::-1]
+                                        for _, item in ultimos.iterrows():
+                                            titulo = str(item.get(col_titulo, '')).strip()
+                                            autores = str(item.get(col_autor, '')).strip() if col_autor else ''
+                                            ano = str(item.get(col_ano, '')).strip() if col_ano else ''
+
+                                            if autores.lower() == 'nan':
+                                                autores = ''
+                                            if ano.lower() == 'nan':
+                                                ano = ''
+                                            elif ano.endswith('.0'):
+                                                ano = ano[:-2]
+
+                                            with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
+                                                ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
+                                                detalhe = ' • '.join(p for p in [autores, ano] if p)
+                                                if detalhe:
+                                                    ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
+                                    else:
+                                        ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
                             except Exception as e:
                                 ui.label(f'Erro: {e}').classes('text-xs text-red-600')
                         dialog_ultimas.open()
