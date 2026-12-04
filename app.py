@@ -189,7 +189,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         container_ultimas.clear()
                         with container_ultimas:
                             try:
-                                df_ultimas = pd.read_csv('COLE_SEU_LINK_AQUI')
+                                df_ultimas = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv')
                                 if not df_ultimas.empty:
                                     ultimos = df_ultimas.tail(3).iloc[::-1]
                                     for _, item in ultimos.iterrows():
