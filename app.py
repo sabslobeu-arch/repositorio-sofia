@@ -107,9 +107,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
     with ui.tab_panels(tabs, value=tab_busca).classes('w-full bg-transparent p-0'):
         
       
-        # ========================================================
-        # ABA 1: ACERVO E BUSCA (LIGADO AO GOOGLE PLANILHAS)
-        # ========================================================
+    
         # ========================================================
         # ABA 1: ACERVO E BUSCA
         # ========================================================
@@ -130,7 +128,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
                     ui.label(
                         'O Repositório Científico Sofia Feldman (RCSF) é o ambiente digital oficial destinado '
-                        'a reunir, preservar e dar visibilidade à produção científica, acadêmica e técnica '
+                        'a reunir, preservar e dar visibilidade à produção científica e acadêmica '
                         'desenvolvida no âmbito do Hospital Sofia Feldman.'
                     ).classes('text-sm text-slate-700 leading-relaxed mb-3')
 
