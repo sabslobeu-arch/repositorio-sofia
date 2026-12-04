@@ -167,70 +167,70 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         ui.button('Fechar', on_click=dialog_submissao.close).props('unelevated no-caps color="emerald-8"')
 
                 # CARROSSEL DE DESTAQUES (4 SLIDES)
+                # CARROSSEL DE DESTAQUES (4 SLIDES)
                 with ui.carousel(animated=True, arrows=True, navigation=True).props(
                     'autoplay=5000 infinite transition-prev="slide-right" transition-next="slide-left" control-color="white"'
-                ).classes('w-full h-56 sm:h-60 rounded-2xl shadow-md overflow-hidden mb-6 bg-emerald-900'):
+                ).classes('w-full h-56 sm:h-60 rounded-2xl shadow-md overflow-hidden mb-6 bg-emerald-600'):
 
                     # SLIDE 1: Sobre o Repositório
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-950 to-emerald-800 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-600 to-teal-500 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('ACESSO ABERTO • HOSPITAL SOFIA FELDMAN').classes('text-xs font-bold tracking-widest text-emerald-300')
+                                ui.label('ACESSO ABERTO • HOSPITAL SOFIA FELDMAN').classes('text-xs font-bold tracking-widest text-emerald-100')
                                 ui.label('Bem-vindo ao RCSF').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
                                 ui.label(
                                     'Conheça a plataforma dedicada à preservação e divulgação da produção científica e acadêmica do HSF.'
-                                ).classes('text-sm text-emerald-50/90 mt-1')
+                                ).classes('text-sm text-white/95 mt-1')
                             ui.button(
                                 'Sobre o Repositório',
                                 icon='info',
                                 on_click=dialog_sobre.open
-                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
 
                     # SLIDE 2: Como Submeter seu Trabalho
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-800 to-teal-700 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-600 to-emerald-500 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('SUBMISSÃO DE PRODUÇÕES').classes('text-xs font-bold tracking-widest text-emerald-200')
+                                ui.label('SUBMISSÃO DE PRODUÇÕES').classes('text-xs font-bold tracking-widest text-emerald-100')
                                 ui.label('Como Submeter seu Trabalho').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
                                 ui.label(
                                     'Envie seu TCC, artigo ou dissertação para compor o acervo científico do Hospital Sofia Feldman.'
-                                ).classes('text-sm text-emerald-50/90 mt-1')
+                                ).classes('text-sm text-white/95 mt-1')
                             ui.button(
                                 'Ver Orientações',
                                 icon='upload_file',
                                 on_click=dialog_submissao.open
-                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
 
                     # SLIDE 3: Diretório de Pesquisadores
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-800 to-emerald-700 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-500 to-teal-600 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('PRODUÇÃO CIENTÍFICA').classes('text-xs font-bold tracking-widest text-emerald-200')
+                                ui.label('PRODUÇÃO CIENTÍFICA').classes('text-xs font-bold tracking-widest text-emerald-100')
                                 ui.label('Diretório de Pesquisadores').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
                                 ui.label(
                                     'Conheça os pesquisadores do HSF, colaboradores parceiros e acesse seus currículos Lattes.'
-                                ).classes('text-sm text-emerald-50/90 mt-1')
+                                ).classes('text-sm text-white/95 mt-1')
                             ui.button(
                                 'Acessar Diretório',
                                 icon='school',
                                 on_click=lambda: tabs.set_value(tab_pesquisadores)
-                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
 
                     # SLIDE 4: Programa de Pós-Graduação
-                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-900 to-emerald-700 flex items-center justify-center'):
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-500 to-emerald-600 flex items-center justify-center'):
                         with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
                             with ui.column().classes('gap-1 max-w-xl'):
-                                ui.label('ENSINO E PESQUISA').classes('text-xs font-bold tracking-widest text-emerald-200')
+                                ui.label('ENSINO E PESQUISA').classes('text-xs font-bold tracking-widest text-emerald-100')
                                 ui.label('Programa de Pós-Graduação').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
                                 ui.label(
                                     'Conheça a equipe de ensino responsável pela gestão e apoio técnico-científico do HSF.'
-                                ).classes('text-sm text-emerald-50/90 mt-1')
+                                ).classes('text-sm text-white/95 mt-1')
                             ui.button(
                                 'Conhecer Equipe',
                                 icon='groups',
                                 on_click=lambda: tabs.set_value(tab_equipe)
-                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
-
+                            ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
                 # 1. BARRA DE PESQUISA PRINCIPAL
                 with ui.card().classes('w-full p-2 bg-white rounded-full shadow-md border border-emerald-100'):
                     with ui.row().classes('w-full items-center no-wrap pl-4'):
