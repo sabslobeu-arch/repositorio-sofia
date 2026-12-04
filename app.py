@@ -190,11 +190,16 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         with container_ultimas:
                             try:
                                 df_ultimas = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv')
+                                # Normaliza os nomes das colunas (tira espaços, acentos e deixa minúsculo)
+                                df_ultimas.columns = [
+                                    str(c).strip().lower().replace('í', 'i').replace('á', 'a').replace('ã', 'a').replace('é', 'e').replace('ó', 'o')
+                                    for c in df_ultimas.columns
+                                ]
                                 if not df_ultimas.empty:
                                     ultimos = df_ultimas.tail(3).iloc[::-1]
                                     for _, item in ultimos.iterrows():
                                         titulo = str(item.get('titulo', '')).strip()
-                                        autores = str(item.get('autores', '')).strip()
+                                        autores = str(item.get('autores', item.get('autor', ''))).strip()
                                         ano = str(item.get('ano', '')).strip()
 
                                         if not titulo or titulo.lower() == 'nan':
@@ -213,8 +218,8 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                 ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
                                 else:
                                     ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
-                            except Exception:
-                                ui.label('Não foi possível carregar as últimas publicações no momento.').classes('text-sm text-slate-500 italic')
+                            except Exception as e:
+                                ui.label(f'Erro: {e}').classes('text-xs text-red-600')
                         dialog_ultimas.open()
 
                     with ui.row().classes('w-full justify-end'):
