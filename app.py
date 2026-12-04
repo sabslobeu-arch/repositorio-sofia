@@ -171,6 +171,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         ui.button('Fechar', on_click=dialog_submissao.close).props('unelevated no-caps color="emerald-8"')
 
                 # JANELA 3: ÚLTIMAS PUBLICAÇÕES (puxa automaticamente do df)
+                # JANELA 3: ÚLTIMAS PUBLICAÇÕES (carrega só ao clicar)
                 with ui.dialog() as dialog_ultimas, ui.card().classes('max-w-lg w-full p-6 rounded-2xl'):
                     with ui.row().classes('w-full items-center justify-between mb-2'):
                         ui.label('Últimas Publicações no Acervo').classes('text-lg font-bold text-emerald-900')
@@ -182,34 +183,39 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         'Confira as produções científicas mais recentes incorporadas ao Repositório Científico Sofia Feldman:'
                     ).classes('text-sm text-slate-600 mb-3')
 
-                    with ui.column().classes('w-full gap-3 mb-4'):
-                        try:
-                            df_ultimas = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv')
-                            if not df_ultimas.empty:
-                                ultimos = df_ultimas.tail(3).iloc[::-1]
-                                for _, item in ultimos.iterrows():
-                                    titulo = str(item.get('titulo', '')).strip()
-                                    autores = str(item.get('autores', '')).strip()
-                                    ano = str(item.get('ano', '')).strip()
+                    container_ultimas = ui.column().classes('w-full gap-3 mb-4')
 
-                                    if not titulo or titulo.lower() == 'nan':
-                                        titulo = 'Título não informado'
-                                    if autores.lower() == 'nan':
-                                        autores = ''
-                                    if ano.lower() == 'nan':
-                                        ano = ''
-                                    elif ano.endswith('.0'):
-                                        ano = ano[:-2]
+                    def abrir_ultimas_publicacoes():
+                        container_ultimas.clear()
+                        with container_ultimas:
+                            try:
+                                df_ultimas = pd.read_csv('COLE_SEU_LINK_AQUI')
+                                if not df_ultimas.empty:
+                                    ultimos = df_ultimas.tail(3).iloc[::-1]
+                                    for _, item in ultimos.iterrows():
+                                        titulo = str(item.get('titulo', '')).strip()
+                                        autores = str(item.get('autores', '')).strip()
+                                        ano = str(item.get('ano', '')).strip()
 
-                                    with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
-                                        ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
-                                        detalhe = ' • '.join(p for p in [autores, ano] if p)
-                                        if detalhe:
-                                            ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
-                            else:
-                                ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
-                        except Exception:
-                            ui.label('Não foi possível carregar as últimas publicações no momento.').classes('text-sm text-slate-500 italic')
+                                        if not titulo or titulo.lower() == 'nan':
+                                            titulo = 'Título não informado'
+                                        if autores.lower() == 'nan':
+                                            autores = ''
+                                        if ano.lower() == 'nan':
+                                            ano = ''
+                                        elif ano.endswith('.0'):
+                                            ano = ano[:-2]
+
+                                        with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
+                                            ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
+                                            detalhe = ' • '.join(p for p in [autores, ano] if p)
+                                            if detalhe:
+                                                ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
+                                else:
+                                    ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
+                            except Exception:
+                                ui.label('Não foi possível carregar as últimas publicações no momento.').classes('text-sm text-slate-500 italic')
+                        dialog_ultimas.open()
 
                     with ui.row().classes('w-full justify-end'):
                         ui.button('Fechar', on_click=dialog_ultimas.close).props('unelevated no-caps color="emerald-8"')
@@ -290,7 +296,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             ui.button(
                                 'Ver Recentes',
                                 icon='auto_stories',
-                                on_click=dialog_ultimas.open
+                                on_click=abrir_ultimas_publicacoes
                             ).props('unelevated no-caps rounded color="white" text-color="teal-9"').classes('font-bold px-5 py-2 shadow-sm !text-emerald-900')
 
                     # SLIDE 4: Pesquisa no HSF / Comitê de Ética (CEP)
