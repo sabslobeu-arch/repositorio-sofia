@@ -612,10 +612,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     ui.button('Ver no Site Institucional', icon='open_in_new').props('href="https://sofiafeldman.org.br/residencia-multi-neonatologia/" target="_blank"').classes('w-full bg-emerald-50 text-emerald-900 hover:bg-emerald-100 shadow-none border border-emerald-200 rounded-xl')
 
         # ========================================================
-        # ABA 4: EQUIPE DE ENSINO
-        # ========================================================
-        # ========================================================
-        # ABA 3: EQUIPE DE ENSINO (VAZIA POR ENQUANTO)
+        # ABA 3: EQUIPE DE ENSINO 
         # ========================================================
         with ui.tab_panel(tab_equipe).classes('p-4 sm:p-6 w-full bg-slate-50/40'):
 
@@ -742,12 +739,21 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                 dados_pesquisadores = []
                 dados_parceiros = []
 
-            # 2. CABEÇALHO E FILTRO
+            # 2. CABEÇALHO, BUSCA E FILTRO
             with ui.row().classes('w-full items-center justify-between flex-wrap gap-4 mb-6 px-2'):
-                filtro_pesq = ui.toggle(
-                    ['Todos', 'Pesquisadores HSF', 'Pesquisadores Parceiros'],
-                    value='Todos'
-                ).props('no-caps rounded unelevated toggle-color="emerald-8" color="white" text-color="slate-7"').classes('shadow-sm border border-slate-200')
+                ui.label('Diretório de Pesquisadores').classes('text-2xl font-bold text-emerald-900')
+
+                with ui.row().classes('items-center flex-wrap gap-3'):
+                    busca_pesq = ui.input(placeholder='Buscar por nome, titulação ou formação...').props(
+                        'outlined dense clearable rounded bg-color="white"'
+                    ).classes('w-72 sm:w-80')
+                    with busca_pesq.add_slot('prepend'):
+                        ui.icon('search', color='emerald-700')
+
+                    filtro_pesq = ui.toggle(
+                        ['Todos', 'Pesquisadores HSF', 'Pesquisadores Parceiros'],
+                        value='Todos'
+                    ).props('no-caps rounded unelevated toggle-color="emerald-8" color="white" text-color="slate-7"').classes('shadow-sm border border-slate-200')
 
             # 3. FUNÇÃO PARA DESENHAR CADA CARD
             def criar_card(pesq, parceiro=False):
@@ -789,27 +795,58 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 on_click=lambda u=url_final: ui.navigate.to(u, new_tab=True)
                             ).props('flat dense no-caps size=sm').classes(f'{btn_txt} font-bold')
 
-            # 4. RENDERIZAÇÃO DINÂMICA CONFORME O FILTRO
+            # 4. RENDERIZAÇÃO DINÂMICA CONFORME BUSCA E FILTRO
+            import unicodedata
+
+            def normalizar(texto):
+                return ''.join(
+                    c for c in unicodedata.normalize('NFD', str(texto).lower())
+                    if unicodedata.category(c) != 'Mn'
+                )
+
+            def filtrar_lista(lista, termo):
+                if not termo:
+                    return lista
+                t = normalizar(termo)
+                return [
+                    p for p in lista
+                    if t in normalizar(p.get('NOME', ''))
+                    or t in normalizar(p.get('TITULACAO', ''))
+                    or t in normalizar(p.get('FORMACAO', ''))
+                ]
+
             @ui.refreshable
             def render_cards():
                 escolha = filtro_pesq.value
+                termo = (busca_pesq.value or '').strip()
 
-                if escolha in ('Todos', 'Pesquisadores HSF'):
+                lista_hsf = filtrar_lista(dados_pesquisadores, termo) if escolha in ('Todos', 'Pesquisadores HSF') else []
+                lista_parc = filtrar_lista(dados_parceiros, termo) if escolha in ('Todos', 'Pesquisadores Parceiros') else []
+
+                if not lista_hsf and not lista_parc:
+                    with ui.column().classes('w-full items-center py-12 text-slate-500'):
+                        ui.icon('search_off', size='2.5rem', color='slate-400')
+                        ui.label('Nenhum pesquisador encontrado para essa busca.').classes('text-base font-medium mt-2')
+                    return
+
+                if escolha in ('Todos', 'Pesquisadores HSF') and lista_hsf:
                     if escolha == 'Todos':
-                        ui.label(f'Pesquisadores do Hospital Sofia Feldman ({len(dados_pesquisadores)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
+                        ui.label(f'Pesquisadores do Hospital Sofia Feldman ({len(lista_hsf)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
                     with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2 mb-8'):
-                        for pesq in dados_pesquisadores:
+                        for pesq in lista_hsf:
                             criar_card(pesq, parceiro=False)
 
-                if escolha in ('Todos', 'Pesquisadores Parceiros'):
-                    if escolha == 'Todos':
+                if escolha in ('Todos', 'Pesquisadores Parceiros') and lista_parc:
+                    if escolha == 'Todos' and lista_hsf:
                         ui.separator().classes('my-4')
-                        ui.label(f'Pesquisadores Parceiros ({len(dados_parceiros)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
+                    if escolha == 'Todos':
+                        ui.label(f'Pesquisadores Parceiros ({len(lista_parc)})').classes('text-lg font-bold text-slate-700 mb-3 px-2')
                     with ui.row().classes('w-full flex flex-row flex-wrap gap-6 justify-start px-2'):
-                        for pesq in dados_parceiros:
+                        for pesq in lista_parc:
                             criar_card(pesq, parceiro=True)
 
             filtro_pesq.on_value_change(render_cards.refresh)
+            busca_pesq.on_value_change(render_cards.refresh)
             render_cards()
         # ========================================================
         # ABA 6: ENTRE EM CONTATO
