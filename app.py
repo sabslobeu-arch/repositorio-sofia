@@ -741,8 +741,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
             # 2. CABEÇALHO, BUSCA E FILTRO
             with ui.row().classes('w-full items-center justify-between flex-wrap gap-4 mb-6 px-2'):
-                ui.label('Diretório de Pesquisadores').classes('text-2xl font-bold text-emerald-900')
-
+                
                 with ui.row().classes('items-center flex-wrap gap-3'):
                     busca_pesq = ui.input(placeholder='Buscar por nome, titulação ou formação...').props(
                         'outlined dense clearable rounded bg-color="white"'
