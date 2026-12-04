@@ -183,29 +183,33 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     ).classes('text-sm text-slate-600 mb-3')
 
                     with ui.column().classes('w-full gap-3 mb-4'):
-                        if not df.empty:
-                            ultimos = df.tail(3).iloc[::-1]
-                            for _, item in ultimos.iterrows():
-                                titulo = str(item.get('titulo', '')).strip()
-                                autores = str(item.get('autores', '')).strip()
-                                ano = str(item.get('ano', '')).strip()
+                        try:
+                            df_ultimas = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv')
+                            if not df_ultimas.empty:
+                                ultimos = df_ultimas.tail(3).iloc[::-1]
+                                for _, item in ultimos.iterrows():
+                                    titulo = str(item.get('titulo', '')).strip()
+                                    autores = str(item.get('autores', '')).strip()
+                                    ano = str(item.get('ano', '')).strip()
 
-                                if not titulo or titulo.lower() == 'nan':
-                                    titulo = 'Título não informado'
-                                if autores.lower() == 'nan':
-                                    autores = ''
-                                if ano.lower() == 'nan':
-                                    ano = ''
-                                elif ano.endswith('.0'):
-                                    ano = ano[:-2]
+                                    if not titulo or titulo.lower() == 'nan':
+                                        titulo = 'Título não informado'
+                                    if autores.lower() == 'nan':
+                                        autores = ''
+                                    if ano.lower() == 'nan':
+                                        ano = ''
+                                    elif ano.endswith('.0'):
+                                        ano = ano[:-2]
 
-                                with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
-                                    ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
-                                    detalhe = ' • '.join(p for p in [autores, ano] if p)
-                                    if detalhe:
-                                        ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
-                        else:
-                            ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
+                                    with ui.card().classes('w-full p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl shadow-none'):
+                                        ui.label(titulo).classes('text-sm font-bold text-emerald-900 leading-snug')
+                                        detalhe = ' • '.join(p for p in [autores, ano] if p)
+                                        if detalhe:
+                                            ui.label(detalhe).classes('text-xs text-slate-600 mt-1')
+                            else:
+                                ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
+                        except Exception:
+                            ui.label('Não foi possível carregar as últimas publicações no momento.').classes('text-sm text-slate-500 italic')
 
                     with ui.row().classes('w-full justify-end'):
                         ui.button('Fechar', on_click=dialog_ultimas.close).props('unelevated no-caps color="emerald-8"')
