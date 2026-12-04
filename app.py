@@ -116,13 +116,127 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
         with ui.tab_panel(tab_busca).classes('p-0 pt-8'):
             with ui.column().classes('w-full gap-6 max-w-5xl mx-auto'):
             
+                # JANELA INSTITUCIONAL: SOBRE O RCSF
+                with ui.dialog() as dialog_sobre, ui.card().classes('max-w-lg p-6 rounded-2xl'):
+                    with ui.row().classes('w-full items-center justify-between mb-2'):
+                        ui.label('Sobre o Repositório Científico Sofia Feldman').classes('text-lg font-bold text-emerald-900')
+                        ui.button(icon='close', on_click=dialog_sobre.close).props('flat round dense color="slate-6"')
+
+                    ui.separator().classes('mb-4')
+
+                    ui.label(
+                        'O Repositório Científico Sofia Feldman (RCSF) é o ambiente digital oficial destinado '
+                        'a reunir, preservar e dar visibilidade à produção científica, acadêmica e técnica '
+                        'desenvolvida no âmbito do Hospital Sofia Feldman.'
+                    ).classes('text-sm text-slate-700 leading-relaxed mb-3')
+
+                    ui.label(
+                        'De acesso aberto e gratuito, o acervo contempla trabalhos de conclusão de curso (TCCs), '
+                        'dissertações, teses, artigos e protocolos produzidos por residentes, pós-graduandos, '
+                        'profissionais da instituição e pesquisadores parceiros, fortalecendo o ensino, a pesquisa '
+                        'e a assistência humanizada no SUS.'
+                    ).classes('text-sm text-slate-600 leading-relaxed mb-4')
+
+                    with ui.row().classes('w-full justify-end'):
+                        ui.button('Fechar', on_click=dialog_sobre.close).props('unelevated no-caps color="emerald-8"')
+
+                # JANELA FORMAL: SUBMISSÃO DE TRABALHOS
+                with ui.dialog() as dialog_submissao, ui.card().classes('max-w-lg p-6 rounded-2xl'):
+                    with ui.row().classes('w-full items-center justify-between mb-2'):
+                        ui.label('Submissão de Trabalhos ao RCSF').classes('text-lg font-bold text-emerald-900')
+                        ui.button(icon='close', on_click=dialog_submissao.close).props('flat round dense color="slate-6"')
+
+                    ui.separator().classes('mb-4')
+
+                    ui.label(
+                        'A submissão de produções científicas (TCCs, dissertações, teses, artigos e produções técnicas) '
+                        'para integração ao acervo do Repositório Científico Sofia Feldman (RCSF) deve ser solicitada '
+                        'diretamente à Biblioteca do Hospital Sofia Feldman.'
+                    ).classes('text-sm text-slate-700 leading-relaxed mb-3')
+
+                    with ui.column().classes('gap-2 text-sm text-slate-700 bg-emerald-50/70 p-4 rounded-xl border border-emerald-100 mb-4'):
+                        ui.label('Requisitos obrigatórios:').classes('font-bold text-emerald-900')
+                        ui.label('• Encaminhar a versão final do trabalho (em formato PDF) para o e-mail da Biblioteca.')
+                        ui.label('• Assinar o Termo de Responsabilidade e Autorização de Publicação, disponibilizado pela equipe da Biblioteca.')
+
+                    with ui.row().classes('w-full items-center justify-between pt-1'):
+                        ui.link(
+                            'biblioteca@sofiafeldman.org.br',
+                            'mailto:biblioteca@sofiafeldman.org.br'
+                        ).classes('text-sm font-semibold text-emerald-800 hover:underline')
+                        ui.button('Fechar', on_click=dialog_submissao.close).props('unelevated no-caps color="emerald-8"')
+
+                # CARROSSEL DE DESTAQUES (4 SLIDES)
+                with ui.carousel(animated=True, arrows=True, navigation=True).props(
+                    'autoplay=5000 infinite transition-prev="slide-right" transition-next="slide-left" control-color="white"'
+                ).classes('w-full h-56 sm:h-60 rounded-2xl shadow-md overflow-hidden mb-6 bg-emerald-900'):
+
+                    # SLIDE 1: Sobre o Repositório
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-950 to-emerald-800 flex items-center justify-center'):
+                        with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
+                            with ui.column().classes('gap-1 max-w-xl'):
+                                ui.label('ACESSO ABERTO • HOSPITAL SOFIA FELDMAN').classes('text-xs font-bold tracking-widest text-emerald-300')
+                                ui.label('Bem-vindo ao RCSF').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label(
+                                    'Conheça a plataforma dedicada à preservação e divulgação da produção científica e acadêmica do HSF.'
+                                ).classes('text-sm text-emerald-50/90 mt-1')
+                            ui.button(
+                                'Sobre o Repositório',
+                                icon='info',
+                                on_click=dialog_sobre.open
+                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+
+                    # SLIDE 2: Como Submeter seu Trabalho
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-800 to-teal-700 flex items-center justify-center'):
+                        with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
+                            with ui.column().classes('gap-1 max-w-xl'):
+                                ui.label('SUBMISSÃO DE PRODUÇÕES').classes('text-xs font-bold tracking-widest text-emerald-200')
+                                ui.label('Como Submeter seu Trabalho').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label(
+                                    'Envie seu TCC, artigo ou dissertação para compor o acervo científico do Hospital Sofia Feldman.'
+                                ).classes('text-sm text-emerald-50/90 mt-1')
+                            ui.button(
+                                'Ver Orientações',
+                                icon='upload_file',
+                                on_click=dialog_submissao.open
+                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+
+                    # SLIDE 3: Diretório de Pesquisadores
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-teal-800 to-emerald-700 flex items-center justify-center'):
+                        with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
+                            with ui.column().classes('gap-1 max-w-xl'):
+                                ui.label('PRODUÇÃO CIENTÍFICA').classes('text-xs font-bold tracking-widest text-emerald-200')
+                                ui.label('Diretório de Pesquisadores').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label(
+                                    'Conheça os pesquisadores do HSF, colaboradores parceiros e acesse seus currículos Lattes.'
+                                ).classes('text-sm text-emerald-50/90 mt-1')
+                            ui.button(
+                                'Acessar Diretório',
+                                icon='school',
+                                on_click=lambda: tabs.set_value(tab_pesquisadores)
+                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+
+                    # SLIDE 4: Programa de Pós-Graduação
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-emerald-900 to-emerald-700 flex items-center justify-center'):
+                        with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
+                            with ui.column().classes('gap-1 max-w-xl'):
+                                ui.label('ENSINO E PESQUISA').classes('text-xs font-bold tracking-widest text-emerald-200')
+                                ui.label('Programa de Pós-Graduação').classes('text-2xl sm:text-3xl font-bold text-white leading-tight')
+                                ui.label(
+                                    'Conheça a equipe de ensino responsável pela gestão e apoio técnico-científico do HSF.'
+                                ).classes('text-sm text-emerald-50/90 mt-1')
+                            ui.button(
+                                'Conhecer Equipe',
+                                icon='groups',
+                                on_click=lambda: tabs.set_value(tab_equipe)
+                            ).props('unelevated no-caps rounded').classes('bg-white text-emerald-900 font-bold px-5 py-2 shadow-sm')
+
                 # 1. BARRA DE PESQUISA PRINCIPAL
                 with ui.card().classes('w-full p-2 bg-white rounded-full shadow-md border border-emerald-100'):
                     with ui.row().classes('w-full items-center no-wrap pl-4'):
                         ui.icon('search', size='1.5rem', color='emerald-600')
                         busca_input = ui.input(placeholder='Pesquisar título, autor, palavras-chave...').classes('flex-grow px-2 text-lg').props('borderless')
 
-                        
                         ui.button('Filtros', icon='tune', on_click=lambda: modal_filtros.open()).classes('text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-full px-4 py-2 shadow-none font-bold mr-2')
                         ui.button('Buscar', on_click=lambda: executar_busca(False)).classes('bg-emerald-700 hover:bg-emerald-800 text-white rounded-full px-8 py-2 shadow-sm font-bold')
 
