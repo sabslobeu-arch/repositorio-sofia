@@ -234,7 +234,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                     'Ver no Repositório',
                                                     icon='search',
                                                     on_click=lambda t=titulo: ver_no_repositorio(t)
-                                                ).props('unelevated no-caps rounded size="sm" color="emerald-7"').classes('mt-2 self-start')
+                                                ).props('unelevated no-caps rounded size="sm" color="teal-8" text-color="white"').classes('mt-2 self-start font-semibold px-3 !bg-emerald-700 !text-white shadow-sm')
                                     else:
                                         ui.label('Nenhuma publicação encontrada no momento.').classes('text-sm text-slate-500 italic')
                             except Exception as e:
@@ -268,7 +268,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             'Acessar página do CEP',
                             icon='open_in_new',
                             on_click=lambda: ui.navigate.to('https://sofiafeldman.org.br/comite-etica-pesquisa/', new_tab=True)
-                        ).props('unelevated no-caps rounded color="emerald-7"')
+                        ).props('unelevated no-caps rounded color="teal-8" text-color="white"').classes('font-semibold px-4 !bg-emerald-700 !text-white shadow-sm')
                         ui.button('Fechar', on_click=dialog_cep.close).props('flat no-caps color="slate-7"')
 
                 # =========================================================
