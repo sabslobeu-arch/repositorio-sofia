@@ -417,15 +417,16 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                             else:
                                                 ui.label('Coluna Tipo de documento não encontrada.').classes('text-xs text-slate-500')
 
-                                    # ---------------------------------------------------------
-                                    # 3. MAPA METODOLÓGICO (ESPAÇO PRÓPRIO - TREEMAP)
-                                    # ---------------------------------------------------------
-                                    # ---------------------------------------------------------
+                                   
+                                # ---------------------------------------------------------
                                 # 3. MAPA METODOLÓGICO (COMPACTO E SEM CORTES)
+                                # ---------------------------------------------------------
+                                # ---------------------------------------------------------
+                                # 3. MAPA METODOLÓGICO (BARRAS HORIZONTAIS - SEM CORTES)
                                 # ---------------------------------------------------------
                                 with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                     ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
-                                    ui.label('Área de cada bloco proporcional ao volume no acervo').classes('text-xs text-slate-500 mb-2')
+                                    ui.label('Distribuição das metodologias padronizadas no acervo').classes('text-xs text-slate-500 mb-2')
 
                                     if col_metodo:
                                         cont_met = Counter()
@@ -436,44 +437,62 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
                                         if cont_met:
                                             total_met = sum(cont_met.values()) or 1
-                                            paleta_mapa = ['#115e59', '#0f766e', '#1e293b', '#334155', '#0d9488', '#475569']
-                                            dados_mapa = []
-                                            for idx_m, (nome_m, qtd_m) in enumerate(cont_met.most_common(6)):
-                                                perc_m = round((qtd_m / total_met) * 100, 1)
-                                                dados_mapa.append({
-                                                    'name': nome_m,
-                                                    'value': int(qtd_m),
-                                                    'perc': perc_m,
-                                                    'itemStyle': {'color': paleta_mapa[idx_m % len(paleta_mapa)]}
-                                                })
+                                            top_met = cont_met.most_common(7)
+                                            # Inverte para o maior ficar no topo do gráfico horizontal
+                                            top_met_plot = list(reversed(top_met))
+
+                                            categorias_y = [nome for nome, _ in top_met_plot]
+                                            valores_x = [
+                                                {
+                                                    'value': int(qtd),
+                                                    'perc': round((qtd / total_met) * 100, 1)
+                                                }
+                                                for _, qtd in top_met_plot
+                                            ]
 
                                             ui.echart({
                                                 'tooltip': {
-                                                    'trigger': 'item',
+                                                    'trigger': 'axis',
+                                                    'axisPointer': {'type': 'shadow'},
                                                     'formatter': '{b}: {c} ({data.perc}%)'
                                                 },
+                                                'grid': {
+                                                    'left': '4%',
+                                                    'right': '10%',
+                                                    'top': '4%',
+                                                    'bottom': '4%',
+                                                    'containLabel': True
+                                                },
+                                                'xAxis': {
+                                                    'type': 'value',
+                                                    'splitLine': {'lineStyle': {'color': '#e2e8f0'}}
+                                                },
+                                                'yAxis': {
+                                                    'type': 'category',
+                                                    'data': categorias_y,
+                                                    'axisLabel': {
+                                                        'color': '#334155',
+                                                        'fontSize': 11
+                                                    }
+                                                },
                                                 'series': [{
-                                                    'type': 'treemap',
-                                                    'width': '100%',
-                                                    'height': '100%',
-                                                    'roam': False,
-                                                    'nodeClick': False,
-                                                    'breadcrumb': {'show': False},
+                                                    'type': 'bar',
+                                                    'barWidth': '58%',
+                                                    'itemStyle': {
+                                                        'color': '#0f766e',
+                                                        'borderRadius': [0, 6, 6, 0]
+                                                    },
                                                     'label': {
                                                         'show': True,
-                                                        'formatter': '{b} ({c})',
-                                                        'fontSize': 10,
-                                                        'color': '#ffffff',
-                                                        'overflow': 'truncate'
+                                                        'position': 'right',
+                                                        'formatter': '{c}',
+                                                        'color': '#0f172a',
+                                                        'fontSize': 11,
+                                                        'fontWeight': 'bold'
                                                     },
-                                                    'itemStyle': {
-                                                        'borderColor': '#ffffff',
-                                                        'borderWidth': 2,
-                                                        'gapWidth': 2
-                                                    },
-                                                    'data': dados_mapa
+                                                    'data': valores_x
                                                 }]
-                                            }).classes('w-full h-52')
+                                            }).classes('w-full h-60')
                                         else:
                                             ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
                                     else:
