@@ -6,6 +6,15 @@ import pandas as pd
 from nicegui import ui
 import urllib.request 
 import json
+import io
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.units import cm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RLImage, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 # --- FUNÇÃO DE EXPORTAÇÃO INTELIGENTE (Guilhotina Absoluta) ---
 def exportar_resultados():
@@ -326,6 +335,151 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
                         return 'Outros'
 
+                    def gerar_pdf_gestao(df_m: pd.DataFrame, col_tipo_doc, col_programa, col_metodo, col_palavras, col_titulo, col_orientador) -> bytes:
+                        buf_pdf = io.BytesIO()
+                        doc = SimpleDocTemplate(
+                            buf_pdf,
+                            pagesize=A4,
+                            leftMargin=1.6 * cm,
+                            rightMargin=1.6 * cm,
+                            topMargin=1.6 * cm,
+                            bottomMargin=1.6 * cm,
+                        )
+                        styles = getSampleStyleSheet()
+                        estilo_titulo = ParagraphStyle(
+                            'TituloRelatorio',
+                            parent=styles['Heading1'],
+                            fontSize=15,
+                            textColor=colors.HexColor('#0f172a'),
+                            spaceAfter=4,
+                        )
+                        estilo_sub = ParagraphStyle(
+                            'SubRelatorio',
+                            parent=styles['Normal'],
+                            fontSize=9,
+                            textColor=colors.HexColor('#475569'),
+                            spaceAfter=12,
+                        )
+                        estilo_sec = ParagraphStyle(
+                            'SecRelatorio',
+                            parent=styles['Heading2'],
+                            fontSize=11,
+                            textColor=colors.HexColor('#115e59'),
+                            spaceBefore=10,
+                            spaceAfter=6,
+                        )
+                        estilo_nota = ParagraphStyle(
+                            'NotaRelatorio',
+                            parent=styles['Normal'],
+                            fontSize=8.5,
+                            textColor=colors.HexColor('#334155'),
+                            spaceAfter=8,
+                        )
+
+                        total_obras = len(df_m)
+                        col_revista = None
+                        for col in df_m.columns:
+                            if any(k in str(col).strip().lower() for k in ('revista', 'periodico', 'journal')):
+                                col_revista = col
+                                break
+
+                        qtd_rev = 0
+                        if col_revista and total_obras > 0:
+                            s_rev = df_m[col_revista].dropna().astype(str).str.strip()
+                            s_rev = s_rev[(s_rev != '') & (s_rev.str.lower() != 'nan') & (s_rev != '-')]
+                            qtd_rev = len(s_rev)
+                        perc_rev = round((qtd_rev / total_obras) * 100, 1) if total_obras else 0.0
+
+                        elementos = [
+                            Paragraph('Relatório Gerencial — Acervo em Números (Área Restrita)', estilo_titulo),
+                            Paragraph('Exportação executiva com indicadores quantitativos e gráficos do acervo', estilo_sub),
+                        ]
+
+                        tabela_resumo = Table([
+                            ['Total de Produções', 'Fator de Impacto (Revistas)', 'Proporção em Revistas'],
+                            [str(total_obras), f'{perc_rev}%', f'{qtd_rev} de {total_obras} produções'],
+                        ], colWidths=[5.5 * cm, 5.5 * cm, 6.8 * cm])
+                        tabela_resumo.setStyle(TableStyle([
+                            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0f766e')),
+                            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                            ('FONTSIZE', (0, 0), (-1, -1), 9),
+                            ('BACKGROUND', (0, 1), (-1, 1), colors.HexColor('#f8fafc')),
+                            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+                            ('PADDING', (0, 0), (-1, -1), 6),
+                        ]))
+                        elementos.append(tabela_resumo)
+                        elementos.append(Spacer(1, 6))
+                        elementos.append(Paragraph(
+                            '<b>Fator de Impacto (Revistas):</b> Proporção do acervo publicado em revistas científicas cadastradas na planilha.',
+                            estilo_nota,
+                        ))
+
+                        def fig_para_imagem(fig, largura_cm=17.2, altura_cm=6.5):
+                            img_buf = io.BytesIO()
+                            fig.savefig(img_buf, format='png', dpi=160, bbox_inches='tight')
+                            plt.close(fig)
+                            img_buf.seek(0)
+                            return RLImage(img_buf, width=largura_cm * cm, height=altura_cm * cm)
+
+                        if col_metodo:
+                            cont_met = Counter()
+                            for val in df_m[col_metodo].dropna():
+                                cat = classificar_tipo_pesquisa(val)
+                                if cat != 'Não informado':
+                                    cont_met[cat] += 1
+                            if cont_met:
+                                top_met = list(reversed(cont_met.most_common(7)))
+                                fig, ax = plt.subplots(figsize=(8.5, 3.2))
+                                ax.barh([k for k, _ in top_met], [v for _, v in top_met], color='#0f766e')
+                                ax.set_title('Mapa Metodológico (Tipo de Pesquisa)', fontsize=10, fontweight='bold', color='#0f172a')
+                                ax.spines['top'].set_visible(False)
+                                ax.spines['right'].set_visible(False)
+                                elementos.append(Paragraph('Mapa Metodológico', estilo_sec))
+                                elementos.append(fig_para_imagem(fig))
+
+                        if col_programa:
+                            s_prog = df_m[col_programa].dropna().astype(str).str.strip()
+                            s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts().head(5)
+                            if not s_prog.empty:
+                                s_plot = s_prog.iloc[::-1]
+                                fig, ax = plt.subplots(figsize=(8.5, 2.8))
+                                ax.barh(s_plot.index.tolist(), s_plot.values.tolist(), color='#115e59')
+                                ax.set_title('Top 5 Programas / Residências', fontsize=10, fontweight='bold', color='#0f172a')
+                                ax.spines['top'].set_visible(False)
+                                ax.spines['right'].set_visible(False)
+                                elementos.append(Paragraph('Top 5 Programas / Residências', estilo_sec))
+                                elementos.append(fig_para_imagem(fig, altura_cm=5.8))
+
+                        mapa_setores = {
+                            'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
+                            'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
+                            'Aleitamento Materno / Banco de Leite': ['aleitamento', 'amamenta', 'leite humano', 'banco de leite', 'blh', 'lactac'],
+                            'Gestação de Alto Risco / Casa da Gestante': ['gestac', 'pre-natal', 'pré-natal', 'puerper', 'gestante', 'hipertens', 'pre-eclamps', 'pré-eclâmps', 'cgp'],
+                            'Gestão, Segurança e Qualidade Hospitalar': ['seguranca do paciente', 'segurança do paciente', 'gestao', 'gestão', 'indicador', 'protocolo', 'infecc', 'humanizac'],
+                        }
+                        cont_set = Counter()
+                        for _, linha in df_m.iterrows():
+                            txt_t = str(linha.get(col_titulo, '')).lower() if col_titulo else ''
+                            txt_p = str(linha.get(col_palavras, '')).lower() if col_palavras else ''
+                            texto_busca = f'{txt_t} {txt_p}'
+                            for setor, radicais in mapa_setores.items():
+                                if any(r in texto_busca for r in radicais):
+                                    cont_set[setor] += 1
+                        if cont_set:
+                            top_set = list(reversed(cont_set.most_common()))
+                            fig, ax = plt.subplots(figsize=(8.5, 2.8))
+                            ax.barh([k for k, _ in top_set], [v for _, v in top_set], color='#475569')
+                            ax.set_title('Atuação Assistencial (Linhas de Cuidado)', fontsize=10, fontweight='bold', color='#0f172a')
+                            ax.spines['top'].set_visible(False)
+                            ax.spines['right'].set_visible(False)
+                            elementos.append(Paragraph('Atuação Assistencial', estilo_sec))
+                            elementos.append(fig_para_imagem(fig, altura_cm=5.8))
+
+                        doc.build(elementos)
+                        buf_pdf.seek(0)
+                        return buf_pdf.read()
+                    
                     def abrir_painel_metricas():
                         container_metricas.clear()
                         with container_metricas:
@@ -614,6 +768,26 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
                                         with area_restrita:
                                             with ui.row().classes('w-full gap-4 flex-wrap'):
+                                                def exportar_relatorio_pdf():
+                                                    pdf_bytes = gerar_pdf_gestao(
+                                                        df_m,
+                                                        col_tipo_doc,
+                                                        col_programa,
+                                                        col_metodo,
+                                                        col_palavras,
+                                                        col_titulo,
+                                                        col_orientador,
+                                                    )
+                                                    ui.download(pdf_bytes, filename='relatorio_acervo_gestao.pdf')
+                                                    ui.notify('PDF gerado com sucesso.', type='positive')
+
+                                                with ui.row().classes('w-full justify-end mb-2'):
+                                                    ui.button(
+                                                        'Exportar PDF com Gráficos',
+                                                        icon='picture_as_pdf',
+                                                        on_click=exportar_relatorio_pdf,
+                                                    ).props('unelevated color="teal-9"')
+                                                    
                                                 # 6. Produção por Programa da Pós
                                                 # Atuação Assistencial (Área Restrita - Gestão)
                                                 with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
