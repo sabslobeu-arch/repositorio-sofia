@@ -15,6 +15,7 @@ from reportlab.lib import colors
 from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RLImage, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from datetime import datetime
 
 # --- FUNÇÃO DE EXPORTAÇÃO INTELIGENTE (Guilhotina Absoluta) ---
 def exportar_resultados():
@@ -340,10 +341,10 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         doc = SimpleDocTemplate(
                             buf_pdf,
                             pagesize=A4,
-                            leftMargin=1.6 * cm,
-                            rightMargin=1.6 * cm,
-                            topMargin=1.6 * cm,
-                            bottomMargin=1.6 * cm,
+                            leftMargin=1.5 * cm,
+                            rightMargin=1.5 * cm,
+                            topMargin=1.5 * cm,
+                            bottomMargin=1.5 * cm,
                         )
                         styles = getSampleStyleSheet()
                         estilo_titulo = ParagraphStyle(
@@ -351,14 +352,14 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             parent=styles['Heading1'],
                             fontSize=15,
                             textColor=colors.HexColor('#0f172a'),
-                            spaceAfter=4,
+                            spaceAfter=3,
                         )
                         estilo_sub = ParagraphStyle(
                             'SubRelatorio',
                             parent=styles['Normal'],
                             fontSize=9,
                             textColor=colors.HexColor('#475569'),
-                            spaceAfter=12,
+                            spaceAfter=10,
                         )
                         estilo_sec = ParagraphStyle(
                             'SecRelatorio',
@@ -366,7 +367,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             fontSize=11,
                             textColor=colors.HexColor('#115e59'),
                             spaceBefore=10,
-                            spaceAfter=6,
+                            spaceAfter=5,
                         )
                         estilo_nota = ParagraphStyle(
                             'NotaRelatorio',
@@ -376,7 +377,19 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             spaceAfter=8,
                         )
 
+                        data_exportacao = datetime.now().strftime('%d/%m/%Y às %H:%M')
                         total_obras = len(df_m)
+
+                        total_tipos = 0
+                        if col_tipo_doc:
+                            s_t = df_m[col_tipo_doc].dropna().astype(str).str.strip()
+                            total_tipos = s_t[(s_t != '') & (s_t.str.lower() != 'nan')].nunique()
+
+                        total_programas = 0
+                        if col_programa:
+                            s_p = df_m[col_programa].dropna().astype(str).str.strip()
+                            total_programas = s_p[(s_p != '') & (s_p.str.lower() != 'nan')].nunique()
+
                         col_revista = None
                         for col in df_m.columns:
                             if any(k in str(col).strip().lower() for k in ('revista', 'periodico', 'journal')):
@@ -391,37 +404,58 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         perc_rev = round((qtd_rev / total_obras) * 100, 1) if total_obras else 0.0
 
                         elementos = [
-                            Paragraph('Relatório Gerencial — Acervo em Números (Área Restrita)', estilo_titulo),
-                            Paragraph('Exportação executiva com indicadores quantitativos e gráficos do acervo', estilo_sub),
+                            Paragraph('Relatório Completo — Acervo em Números', estilo_titulo),
+                            Paragraph(f'Data da exportação: {data_exportacao} · Indicadores públicos e de gestão', estilo_sub),
                         ]
 
+                        # 1. Placares gerais (Públicos + Fator de Impacto em Revistas)
                         tabela_resumo = Table([
-                            ['Total de Produções', 'Fator de Impacto (Revistas)', 'Proporção em Revistas'],
-                            [str(total_obras), f'{perc_rev}%', f'{qtd_rev} de {total_obras} produções'],
-                        ], colWidths=[5.5 * cm, 5.5 * cm, 6.8 * cm])
+                            ['Produções', 'Tipos Doc.', 'Programas', 'Fator de Impacto (Revistas)'],
+                            [
+                                str(total_obras),
+                                str(total_tipos),
+                                str(total_programas),
+                                f'{perc_rev}% ({qtd_rev}/{total_obras})',
+                            ],
+                        ], colWidths=[3.8 * cm, 3.5 * cm, 3.8 * cm, 6.9 * cm])
                         tabela_resumo.setStyle(TableStyle([
                             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0f766e')),
                             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
                             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                            ('FONTSIZE', (0, 0), (-1, -1), 9),
+                            ('FONTSIZE', (0, 0), (-1, -1), 8.5),
                             ('BACKGROUND', (0, 1), (-1, 1), colors.HexColor('#f8fafc')),
                             ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
                             ('PADDING', (0, 0), (-1, -1), 6),
                         ]))
                         elementos.append(tabela_resumo)
-                        elementos.append(Spacer(1, 6))
+                        elementos.append(Spacer(1, 5))
                         elementos.append(Paragraph(
                             '<b>Fator de Impacto (Revistas):</b> Proporção do acervo publicado em revistas científicas cadastradas na planilha.',
                             estilo_nota,
                         ))
 
-                        def fig_para_imagem(fig, largura_cm=17.2, altura_cm=6.5):
+                        def fig_para_imagem(fig, largura_cm=18.0, altura_cm=6.2):
                             img_buf = io.BytesIO()
                             fig.savefig(img_buf, format='png', dpi=160, bbox_inches='tight')
                             plt.close(fig)
                             img_buf.seek(0)
                             return RLImage(img_buf, width=largura_cm * cm, height=altura_cm * cm)
 
+                        # 2. Produção por Tipo de Documento (Área Pública)
+                        if col_tipo_doc:
+                            cont_tipo = df_m[col_tipo_doc].dropna().astype(str).str.strip()
+                            cont_tipo = cont_tipo[(cont_tipo != '') & (cont_tipo.str.lower() != 'nan')].value_counts()
+                            if not cont_tipo.empty:
+                                s_tipo_plot = cont_tipo.iloc[::-1]
+                                fig, ax = plt.subplots(figsize=(8.8, 2.8))
+                                ax.barh(s_tipo_plot.index.tolist(), s_tipo_plot.values.tolist(), color='#115e59')
+                                ax.set_title('Produção por Tipo de Documento', fontsize=10, fontweight='bold', color='#0f172a')
+                                ax.spines['top'].set_visible(False)
+                                ax.spines['right'].set_visible(False)
+                                elementos.append(Paragraph('Produção por Tipo de Documento', estilo_sec))
+                                elementos.append(fig_para_imagem(fig, altura_cm=5.6))
+
+                        # 3. Mapa Metodológico (Área Pública)
                         if col_metodo:
                             cont_met = Counter()
                             for val in df_m[col_metodo].dropna():
@@ -430,27 +464,49 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     cont_met[cat] += 1
                             if cont_met:
                                 top_met = list(reversed(cont_met.most_common(7)))
-                                fig, ax = plt.subplots(figsize=(8.5, 3.2))
+                                fig, ax = plt.subplots(figsize=(8.8, 3.1))
                                 ax.barh([k for k, _ in top_met], [v for _, v in top_met], color='#0f766e')
                                 ax.set_title('Mapa Metodológico (Tipo de Pesquisa)', fontsize=10, fontweight='bold', color='#0f172a')
                                 ax.spines['top'].set_visible(False)
                                 ax.spines['right'].set_visible(False)
                                 elementos.append(Paragraph('Mapa Metodológico', estilo_sec))
-                                elementos.append(fig_para_imagem(fig))
+                                elementos.append(fig_para_imagem(fig, altura_cm=6.2))
 
+                        # 4. Top 5 Programas / Residências (Área Pública)
                         if col_programa:
                             s_prog = df_m[col_programa].dropna().astype(str).str.strip()
                             s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts().head(5)
                             if not s_prog.empty:
                                 s_plot = s_prog.iloc[::-1]
-                                fig, ax = plt.subplots(figsize=(8.5, 2.8))
-                                ax.barh(s_plot.index.tolist(), s_plot.values.tolist(), color='#115e59')
+                                fig, ax = plt.subplots(figsize=(8.8, 2.7))
+                                ax.barh(s_plot.index.tolist(), s_plot.values.tolist(), color='#0d9488')
                                 ax.set_title('Top 5 Programas / Residências', fontsize=10, fontweight='bold', color='#0f172a')
                                 ax.spines['top'].set_visible(False)
                                 ax.spines['right'].set_visible(False)
                                 elementos.append(Paragraph('Top 5 Programas / Residências', estilo_sec))
-                                elementos.append(fig_para_imagem(fig, altura_cm=5.8))
+                                elementos.append(fig_para_imagem(fig, altura_cm=5.4))
 
+                        # 5. Temas Mais Frequentes / Palavras-chave (Área Pública)
+                        if col_palavras:
+                            termos_cont = Counter()
+                            for celula in df_m[col_palavras].dropna():
+                                partes = re.split(r'[;,/•|\n]+|\.\s+', str(celula))
+                                for p in partes:
+                                    termo = p.strip().strip('.').strip()
+                                    if len(termo) > 2 and termo.lower() != 'nan':
+                                        termos_cont[termo.capitalize()] += 1
+                            top_termos = termos_cont.most_common(10)
+                            if top_termos:
+                                termos_plot = list(reversed(top_termos))
+                                fig, ax = plt.subplots(figsize=(8.8, 3.0))
+                                ax.barh([k for k, _ in termos_plot], [v for _, v in termos_plot], color='#334155')
+                                ax.set_title('Temas Mais Frequentes (Palavras-chave)', fontsize=10, fontweight='bold', color='#0f172a')
+                                ax.spines['top'].set_visible(False)
+                                ax.spines['right'].set_visible(False)
+                                elementos.append(Paragraph('Temas Mais Frequentes (Palavras-chave)', estilo_sec))
+                                elementos.append(fig_para_imagem(fig, altura_cm=6.0))
+
+                        # 6. Atuação Assistencial (Área Restrita)
                         mapa_setores = {
                             'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
                             'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
@@ -468,13 +524,102 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     cont_set[setor] += 1
                         if cont_set:
                             top_set = list(reversed(cont_set.most_common()))
-                            fig, ax = plt.subplots(figsize=(8.5, 2.8))
+                            fig, ax = plt.subplots(figsize=(8.8, 2.7))
                             ax.barh([k for k, _ in top_set], [v for _, v in top_set], color='#475569')
                             ax.set_title('Atuação Assistencial (Linhas de Cuidado)', fontsize=10, fontweight='bold', color='#0f172a')
                             ax.spines['top'].set_visible(False)
                             ax.spines['right'].set_visible(False)
-                            elementos.append(Paragraph('Atuação Assistencial', estilo_sec))
-                            elementos.append(fig_para_imagem(fig, altura_cm=5.8))
+                            elementos.append(Paragraph('Atuação Assistencial (Área Restrita)', estilo_sec))
+                            elementos.append(fig_para_imagem(fig, altura_cm=5.4))
+
+                        # 7. Ranking de Pesquisadores / Orientadores (Área Restrita)
+                        if col_orientador and total_obras > 0:
+                            padrao_titulos = re.compile(
+                                r'\b('
+                                r'profa?\.?|professora?|'
+                                r'dra?\.?|doutora?|drª\.?|profª\.?|'
+                                r'me\.?|ma\.?|mestra?|mestre|'
+                                r'esp\.?|especialista|'
+                                r'enfa?\.?|enfermeira?|enfermeiro|'
+                                r'fisio\.?|fisioterapeuta|'
+                                r'med\.?|médica?|médico|medica?|medico|'
+                                r'nutri\.?|psic\.?|fono\.?|'
+                                r'orientadora?|coorientadora?|co-orientadora?|pesquisadora?'
+                                r')\b[\s\.:,-]*',
+                                flags=re.IGNORECASE
+                            )
+
+                            def limpar_nome_pdf(texto_bruto: str):
+                                limpo = re.sub(r'\([^)]*\)', ' ', texto_bruto)
+                                for _ in range(3):
+                                    limpo = padrao_titulos.sub(' ', limpo)
+                                limpo = re.sub(r'^[\s\.,;:-]+|[\s\.,;:-]+$', '', limpo)
+                                limpo = ' '.join(limpo.split())
+                                if len(limpo) <= 2 or limpo.lower() == 'nan':
+                                    return None, None
+                                particulas = {'de', 'da', 'do', 'das', 'dos', 'e'}
+                                nome_ex = ' '.join(
+                                    p.lower() if p.lower() in particulas else p.capitalize()
+                                    for p in limpo.split()
+                                )
+                                chave = (
+                                    nome_ex.lower()
+                                    .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                                    .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                                    .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                                    .replace('ú', 'u').replace('ç', 'c')
+                                )
+                                return ' '.join(chave.split()), nome_ex
+
+                            candidatos_pdf = []
+                            for cel in df_m[col_orientador].dropna():
+                                vistos_linha = set()
+                                for parte in re.split(r'[;,/|\n]+|\s+e\s+', str(cel)):
+                                    chave_raw, exibicao = limpar_nome_pdf(parte)
+                                    if not exibicao or len(exibicao.split()) < 2:
+                                        continue
+                                    if chave_raw not in vistos_linha:
+                                        vistos_linha.add(chave_raw)
+                                        candidatos_pdf.append((chave_raw, exibicao))
+
+                            chaves_ord = sorted({c for c, _ in candidatos_pdf}, key=len)
+                            equiv_pdf = {}
+                            for c in chaves_ord:
+                                base_ant = None
+                                for ant in chaves_ord:
+                                    if ant == c:
+                                        break
+                                    if c.startswith(ant + ' '):
+                                        base_ant = ant
+                                        break
+                                equiv_pdf[c] = base_ant or c
+
+                            cont_pesq = Counter()
+                            nomes_pesq = {}
+                            for chave_raw, exibicao in candidatos_pdf:
+                                c_final = equiv_pdf.get(chave_raw, chave_raw)
+                                cont_pesq[c_final] += 1
+                                if c_final not in nomes_pesq or len(exibicao) > len(nomes_pesq[c_final]):
+                                    nomes_pesq[c_final] = exibicao
+
+                            if cont_pesq:
+                                linhas_tab = [['#', 'Pesquisador / Orientador', 'Produções', '% Acervo']]
+                                for pos, (c_o, qtd_o) in enumerate(cont_pesq.most_common(10), start=1):
+                                    perc_o = round((qtd_o / total_obras) * 100, 1)
+                                    linhas_tab.append([str(pos), nomes_pesq[c_o], str(qtd_o), f'{perc_o}%'])
+
+                                tab_pesq = Table(linhas_tab, colWidths=[1.2 * cm, 11.6 * cm, 2.6 * cm, 2.6 * cm])
+                                tab_pesq.setStyle(TableStyle([
+                                    ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0f172a')),
+                                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                    ('FONTSIZE', (0, 0), (-1, -1), 8.5),
+                                    ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8fafc')]),
+                                    ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e1')),
+                                    ('PADDING', (0, 0), (-1, -1), 5),
+                                ]))
+                                elementos.append(Paragraph('Ranking de Pesquisadores / Orientadores (Área Restrita)', estilo_sec))
+                                elementos.append(tab_pesq)
 
                         doc.build(elementos)
                         buf_pdf.seek(0)
