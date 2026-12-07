@@ -420,9 +420,10 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     
                     
                                         # Mapa Metodológico
+                                        # Mapa Metodológico (Visual em Treemap com ui.echart)
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                             ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Perfil metodológico e nível de evidência do acervo').classes('text-xs text-slate-500 mb-3')
+                                            ui.label('Área de cada bloco proporcional ao volume no acervo').classes('text-xs text-slate-500 mb-2')
 
                                             if col_metodo:
                                                 cont_met = Counter()
@@ -432,15 +433,44 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         cont_met[cat] += 1
 
                                                 if cont_met:
-                                                    top_met = cont_met.most_common(8)
                                                     total_met = sum(cont_met.values()) or 1
-                                                    for nome_m, qtd_m in top_met:
-                                                        perc = round((qtd_m / total_met) * 100, 1)
-                                                        with ui.column().classes('w-full gap-1 mb-2'):
-                                                            with ui.row().classes('w-full justify-between text-xs'):
-                                                                ui.label(nome_m).classes('font-medium text-slate-700')
-                                                                ui.label(f'{qtd_m} ({perc}%)').classes('font-semibold text-teal-900')
-                                                            ui.linear_progress(value=qtd_m / total_met, show_value=False).props('color="teal-9" track-color="grey-3" rounded').classes('h-2')
+                                                    paleta_mapa = ['#115e59', '#0f766e', '#1e293b', '#334155', '#0d9488', '#475569', '#64748b']
+                                                    dados_mapa = []
+                                                    for idx_m, (nome_m, qtd_m) in enumerate(cont_met.most_common(8)):
+                                                        perc_m = round((qtd_m / total_met) * 100, 1)
+                                                        dados_mapa.append({
+                                                            'name': nome_m,
+                                                            'value': int(qtd_m),
+                                                            'perc': perc_m,
+                                                            'itemStyle': {'color': paleta_mapa[idx_m % len(paleta_mapa)]}
+                                                        })
+
+                                                    ui.echart({
+                                                        'tooltip': {
+                                                            'trigger': 'item',
+                                                            'formatter': '{b}: {c} ({data.perc}%)'
+                                                        },
+                                                        'series': [{
+                                                            'type': 'treemap',
+                                                            'width': '100%',
+                                                            'height': '100%',
+                                                            'roam': False,
+                                                            'nodeClick': False,
+                                                            'breadcrumb': {'show': False},
+                                                            'label': {
+                                                                'show': True,
+                                                                'formatter': '{b}\n{c}',
+                                                                'fontSize': 11,
+                                                                'color': '#ffffff'
+                                                            },
+                                                            'itemStyle': {
+                                                                'borderColor': '#ffffff',
+                                                                'borderWidth': 2,
+                                                                'gapWidth': 2
+                                                            },
+                                                            'data': dados_mapa
+                                                        }]
+                                                    }).classes('w-full h-64')
                                                 else:
                                                     ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
                                             else:
