@@ -595,33 +595,24 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                     else:
                                                         ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
 
-                                                # Fator de Impacto (Indicador Quantitativo - Área Restrita)
-                                                with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                                    ui.label('Fator de Impacto (Publicações em Periódicos)').classes('text-sm font-bold text-slate-800')
-                                                    ui.label('Volume quantitativo de produções vinculadas a revistas').classes('text-xs text-slate-500 mb-3')
+                                        
+                                                # Fator de Impacto (Placar Simples com Porcentagem - Área Restrita)
+                                                with ui.card().classes('flex-1 min-w-[240px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
+                                                    ui.label('FATOR DE IMPACTO (REVISTAS)').classes('text-xs font-semibold tracking-wider text-slate-500')
 
                                                     col_revista = achar_col('revista', 'periodico', 'journal')
-                                                    if col_revista:
+                                                    if col_revista and total_obras > 0:
                                                         s_rev = df_m[col_revista].dropna().astype(str).str.strip()
                                                         s_rev = s_rev[(s_rev != '') & (s_rev.str.lower() != 'nan') & (s_rev != '-')]
 
-                                                        qtd_em_revista = len(s_rev)
-                                                        perc_revista = round((qtd_em_revista / total_obras) * 100, 1) if total_obras else 0
+                                                        qtd_rev = len(s_rev)
+                                                        perc_rev = round((qtd_rev / total_obras) * 100, 1)
 
-                                                        with ui.row().classes('w-full items-baseline justify-between mb-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200'):
-                                                            ui.label('Trabalhos em revistas').classes('text-xs font-semibold text-slate-700')
-                                                            ui.label(f'{qtd_em_revista} de {total_obras} ({perc_revista}%)').classes('text-sm font-bold text-teal-900')
-
-                                                        if not s_rev.empty:
-                                                            top_rev = s_rev.value_counts().head(5)
-                                                            for idx_r, (nome_rev, qtd_r) in enumerate(top_rev.items(), start=1):
-                                                                with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
-                                                                    ui.label(f'{idx_r}. {nome_rev}').classes('text-slate-700 font-medium truncate max-w-[190px]')
-                                                                    ui.label(f'{qtd_r} pub.').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
-                                                        else:
-                                                            ui.label('Nenhuma revista preenchida nos registros.').classes('text-xs text-slate-500')
+                                                        ui.label(f'{perc_rev}%').classes('text-3xl font-bold text-teal-900 mt-1')
+                                                        ui.label(f'{qtd_rev} de {total_obras} produções em revistas').classes('text-xs text-slate-600 mt-1')
                                                     else:
-                                                        ui.label('Coluna Revista não encontrada na planilha.').classes('text-xs text-slate-500')
+                                                        ui.label('0%').classes('text-3xl font-bold text-teal-900 mt-1')
+                                                        ui.label('Sem registros de revista na planilha').classes('text-xs text-slate-500 mt-1')
 
                                                 # 7. Ranking de Orientadores e Autores
                                                 # 7. Ranking de Orientadores / Pesquisadores (Área Restrita - Gestão)
