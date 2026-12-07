@@ -446,40 +446,24 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                             else:
                                                 ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
                                     # ---------------------------------------------------------
-                                    # 4 e 5. ATUAÇÃO ASSISTENCIAL + NUVEM DE CONHECIMENTO
+                                    # 4 e 5. PROGRAMA DA PÓS + NUVEM DE CONHECIMENTO
                                     # ---------------------------------------------------------
-                                    with ui.row().classes('w-full gap-4 flex-wrap'):
-                                        # Atuação Assistencial (Mapeamento automático pelo Título + Palavras-chaves)
+                                    # Produção por Programa de Pós / Residência (Área Pública)
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                            ui.label('Atuação Assistencial (Linhas de Cuidado)').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Setores identificados nos temas e títulos dos estudos').classes('text-xs text-slate-500 mb-3')
-
-                                            mapa_setores = {
-                                                'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
-                                                'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
-                                                'Aleitamento Materno / Banco de Leite': ['aleitamento', 'amamenta', 'leite humano', 'banco de leite', 'blh', 'lactac'],
-                                                'Gestação de Alto Risco / Casa da Gestante': ['gestac', 'pre-natal', 'pré-natal', 'puerper', 'gestante', 'hipertens', 'pre-eclamps', 'pré-eclâmps', 'cgp'],
-                                                'Gestão, Segurança e Qualidade Hospitalar': ['seguranca do paciente', 'segurança do paciente', 'gestao', 'gestão', 'indicador', 'protocolo', 'infecc', 'humanizac'],
-                                            }
-                                            contagem_setores = Counter()
-                                            for _, linha in df_m.iterrows():
-                                                txt_t = str(linha.get(col_titulo, '')).lower() if col_titulo else ''
-                                                txt_p = str(linha.get(col_palavras, '')).lower() if col_palavras else ''
-                                                texto_busca = f'{txt_t} {txt_p}'
-                                                for setor, radicais in mapa_setores.items():
-                                                    if any(r in texto_busca for r in radicais):
-                                                        contagem_setores[setor] += 1
-
-                                            if contagem_setores:
-                                                max_setor = max(contagem_setores.values()) or 1
-                                                for setor, qtd_s in contagem_setores.most_common():
-                                                    with ui.column().classes('w-full gap-1 mb-2'):
+                                            ui.label('Produção por Programa de Pós / Residência').classes('text-sm font-bold text-slate-800')
+                                            ui.label('Distribuição das produções entre programas e residências').classes('text-xs text-slate-500 mb-3')
+                                            if col_programa:
+                                                s_prog = df_m[col_programa].dropna().astype(str).str.strip()
+                                                s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts()
+                                                max_p = s_prog.max() if not s_prog.empty else 1
+                                                for prog, qtd_p in s_prog.items():
+                                                    with ui.column().classes('w-full gap-1 mb-2.5'):
                                                         with ui.row().classes('w-full justify-between text-xs'):
-                                                            ui.label(setor).classes('font-medium text-slate-700')
-                                                            ui.label(f'{qtd_s} estudos').classes('font-semibold text-teal-900')
-                                                        ui.linear_progress(value=qtd_s / max_setor, show_value=False).props('color="blue-grey-7" track-color="grey-3" rounded').classes('h-2')
+                                                            ui.label(prog).classes('font-medium text-slate-700')
+                                                            ui.label(f'{qtd_p} produções').classes('font-bold text-teal-900')
+                                                        ui.linear_progress(value=qtd_p / max_p, show_value=False).props('color="teal-8" track-color="grey-3" rounded').classes('h-2')
                                             else:
-                                                ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
+                                                ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
 
                                         # Nuvem de Conhecimento (Tendências / Palavras-chave)
                                         # Nuvem de Conhecimento (Formato de Nuvem com ui.echart)
@@ -580,26 +564,41 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                         with area_restrita:
                                             with ui.row().classes('w-full gap-4 flex-wrap'):
                                                 # 6. Produção por Programa da Pós
+                                                # Atuação Assistencial (Área Restrita - Gestão)
                                                 with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                                    ui.label('Produção por Programa de Pós / Residência').classes('text-sm font-bold text-slate-800 mb-3')
-                                                    if col_programa:
-                                                        s_prog = df_m[col_programa].dropna().astype(str).str.strip()
-                                                        s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts()
-                                                        max_p = s_prog.max() if not s_prog.empty else 1
-                                                        for prog, qtd_p in s_prog.items():
-                                                            with ui.column().classes('w-full gap-1 mb-2.5'):
+                                                    ui.label('Atuação Assistencial (Linhas de Cuidado)').classes('text-sm font-bold text-slate-800')
+                                                    ui.label('Setores identificados nos temas e títulos dos estudos').classes('text-xs text-slate-500 mb-3')
+
+                                                    mapa_setores = {
+                                                        'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
+                                                        'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
+                                                        'Aleitamento Materno / Banco de Leite': ['aleitamento', 'amamenta', 'leite humano', 'banco de leite', 'blh', 'lactac'],
+                                                        'Gestação de Alto Risco / Casa da Gestante': ['gestac', 'pre-natal', 'pré-natal', 'puerper', 'gestante', 'hipertens', 'pre-eclamps', 'pré-eclâmps', 'cgp'],
+                                                        'Gestão, Segurança e Qualidade Hospitalar': ['seguranca do paciente', 'segurança do paciente', 'gestao', 'gestão', 'indicador', 'protocolo', 'infecc', 'humanizac'],
+                                                    }
+                                                    contagem_setores = Counter()
+                                                    for _, linha in df_m.iterrows():
+                                                        txt_t = str(linha.get(col_titulo, '')).lower() if col_titulo else ''
+                                                        txt_p = str(linha.get(col_palavras, '')).lower() if col_palavras else ''
+                                                        texto_busca = f'{txt_t} {txt_p}'
+                                                        for setor, radicais in mapa_setores.items():
+                                                            if any(r in texto_busca for r in radicais):
+                                                                contagem_setores[setor] += 1
+
+                                                    if contagem_setores:
+                                                        max_setor = max(contagem_setores.values()) or 1
+                                                        for setor, qtd_s in contagem_setores.most_common():
+                                                            with ui.column().classes('w-full gap-1 mb-2'):
                                                                 with ui.row().classes('w-full justify-between text-xs'):
-                                                                    ui.label(prog).classes('font-medium text-slate-700')
-                                                                    ui.label(f'{qtd_p} produções').classes('font-bold text-teal-900')
-                                                                ui.linear_progress(value=qtd_p / max_p, show_value=False).props('color="teal-8" track-color="grey-3" rounded').classes('h-2')
+                                                                    ui.label(setor).classes('font-medium text-slate-700')
+                                                                    ui.label(f'{qtd_s} estudos').classes('font-semibold text-teal-900')
+                                                                ui.linear_progress(value=qtd_s / max_setor, show_value=False).props('color="blue-grey-7" track-color="grey-3" rounded').classes('h-2')
                                                     else:
-                                                        ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
+                                                        ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
 
                                                 # 7. Ranking de Orientadores e Autores
-                                                # 7. Ranking de Orientadores e Autores (com limpeza de títulos)
+                                                # 7. Ranking de Orientadores / Pesquisadores (Área Restrita - Gestão)
                                                 with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                                    
-                                                    # Função que remove Dra., Profa., Doutora, Me., Enf., etc. e unifica acentos/maiúsculas
                                                     padrao_titulos = re.compile(
                                                         r'\b('
                                                         r'profa?\.?|professora?|'
@@ -616,26 +615,21 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                     )
 
                                                     def limpar_e_chavear_nome(texto_bruto: str):
-                                                        # Remove conteúdos entre parênteses como "(Orientadora)"
                                                         limpo = re.sub(r'\([^)]*\)', ' ', texto_bruto)
-                                                        # Remove títulos repetidos (ex: "Profa. Dra. Aryanne" -> "Aryanne")
                                                         for _ in range(3):
                                                             limpo = padrao_titulos.sub(' ', limpo)
-                                                        # Limpa pontuação solta nas pontas e espaços duplos
                                                         limpo = re.sub(r'^[\s\.,;:-]+|[\s\.,;:-]+$', '', limpo)
                                                         limpo = ' '.join(limpo.split())
 
                                                         if len(limpo) <= 2 or limpo.lower() == 'nan':
                                                             return None, None
 
-                                                        # Formata bonito para exibir (Ex: "Aryanne Silva")
                                                         particulas = {'de', 'da', 'do', 'das', 'dos', 'e'}
                                                         nome_exibicao = ' '.join(
                                                             p.lower() if p.lower() in particulas else p.capitalize()
                                                             for p in limpo.split()
                                                         )
 
-                                                        # Cria chave sem acento para somar "Aryánne" e "Aryanne" juntas
                                                         chave = (
                                                             nome_exibicao.lower()
                                                             .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
@@ -645,58 +639,30 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         )
                                                         return chave, nome_exibicao
 
-                                                    # --- TOP ORIENTADORES ---
-                                                    ui.label('Top Orientadores / Pesquisadores').classes('text-sm font-bold text-slate-800 mb-2')
+                                                    ui.label('Ranking de Pesquisadores / Orientadores').classes('text-sm font-bold text-slate-800 mb-2')
                                                     cont_orient = Counter()
                                                     nomes_orient_display = {}
 
                                                     if col_orientador:
                                                         for cel in df_m[col_orientador].dropna():
-                                                            # Evita contar a mesma pessoa 2x na mesma linha
                                                             vistos_na_linha = set()
                                                             for parte in re.split(r'[;,/|\n]+|\s+e\s+', str(cel)):
                                                                 chave, exibicao = limpar_e_chavear_nome(parte)
                                                                 if chave and chave not in vistos_na_linha:
                                                                     vistos_na_linha.add(chave)
                                                                     cont_orient[chave] += 1
-                                                                    # Guarda sempre a versão mais completa do nome para exibir
                                                                     if chave not in nomes_orient_display or len(exibicao) > len(nomes_orient_display[chave]):
                                                                         nomes_orient_display[chave] = exibicao
 
                                                     if cont_orient:
-                                                        for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(8), start=1):
+                                                        for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(10), start=1):
                                                             perc_o = round((qtd_o / total_obras) * 100, 1)
                                                             nome_final = nomes_orient_display[chave_o]
                                                             with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
                                                                 ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
                                                                 ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
                                                     else:
-                                                        ui.label('Sem dados de orientação.').classes('text-xs text-slate-500')
-
-                                                    # --- TOP AUTORES ---
-                                                    ui.separator().classes('my-3')
-                                                    ui.label('Top Autores Mais Produtivos').classes('text-sm font-bold text-slate-800 mb-2')
-                                                    cont_aut = Counter()
-                                                    nomes_aut_display = {}
-
-                                                    if col_autores:
-                                                        for cel in df_m[col_autores].dropna():
-                                                            vistos_aut = set()
-                                                            for parte in re.split(r'[;\n|]+', str(cel)):
-                                                                chave, exibicao = limpar_e_chavear_nome(parte)
-                                                                if chave and chave not in vistos_aut:
-                                                                    vistos_aut.add(chave)
-                                                                    cont_aut[chave] += 1
-                                                                    if chave not in nomes_aut_display or len(exibicao) > len(nomes_aut_display[chave]):
-                                                                        nomes_aut_display[chave] = exibicao
-
-                                                    if cont_aut:
-                                                        for pos, (chave_a, qtd_a) in enumerate(cont_aut.most_common(8), start=1):
-                                                            perc_a = round((qtd_a / total_obras) * 100, 1)
-                                                            nome_final_a = nomes_aut_display[chave_a]
-                                                            with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
-                                                                ui.label(f'{pos}. {nome_final_a}').classes('text-slate-700 font-medium')
-                                                                ui.label(f'{qtd_a} ({perc_a}%)').classes('px-2 py-0.5 bg-slate-100 text-slate-800 rounded font-semibold')
+                                                        ui.label('Sem dados de pesquisadores/orientadores.').classes('text-xs text-slate-500')
                             except Exception as e:
                                 ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
 
