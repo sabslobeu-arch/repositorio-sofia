@@ -1,4 +1,5 @@
 import re 
+from collections import Counter
 import os
 import pandas
 import pandas as pd 
@@ -268,7 +269,278 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             on_click=lambda: ui.navigate.to('https://sofiafeldman.org.br/comite-etica-pesquisa/', new_tab=True)
                         ).props('unelevated no-caps rounded color="teal-8" text-color="white"').classes('font-semibold px-4 !bg-emerald-700 !text-white shadow-sm')
                         ui.button('Fechar', on_click=dialog_cep.close).props('flat no-caps color="slate-7"')
+                # =========================================================
+                # PAINEL HÍBRIDO DE MÉTRICAS (SEM SÉRIE HISTÓRICA POR ANO)
+                # =========================================================
+                SENHA_GESTAO = 'sofia2026'  # <-- Troque pela senha escolhida pela chefia
 
+                with ui.dialog() as dialog_metricas, ui.card().classes('max-w-5xl w-full p-6 rounded-2xl bg-slate-50 max-h-[90vh] overflow-y-auto'):
+                    with ui.row().classes('w-full items-center justify-between mb-2'):
+                        with ui.row().classes('items-center gap-2'):
+                            ui.icon('analytics', size='md').classes('text-teal-800')
+                            ui.label('Indicadores Científicos — RCSF').classes('text-xl font-bold text-slate-800')
+                        ui.button(icon='close', on_click=dialog_metricas.close).props('flat round dense color="slate-6"')
+
+                    ui.separator().classes('mb-4')
+                    container_metricas = ui.column().classes('w-full gap-6')
+
+                    def abrir_painel_metricas():
+                        container_metricas.clear()
+                        with container_metricas:
+                            try:
+                                df_m = pd.read_csv('COLE_SEU_LINK_AQUI').dropna(how='all')
+
+                                # Função auxiliar para localizar colunas ignorando acentos/maiúsculas
+                                def achar_col(*termos):
+                                    for c in df_m.columns:
+                                        c_limpo = (
+                                            str(c).strip().lower()
+                                            .replace('í', 'i').replace('á', 'a').replace('ã', 'a')
+                                            .replace('é', 'e').replace('ê', 'e').replace('ó', 'o')
+                                            .replace('õ', 'o').replace('ú', 'u').replace('ç', 'c')
+                                        )
+                                        if any(t in c_limpo for t in termos):
+                                            return c
+                                    return None
+
+                                col_tipo_doc = achar_col('tipo de doc', 'documento')
+                                col_titulo = achar_col('titul')
+                                col_autores = achar_col('autor')
+                                col_orientador = achar_col('orientador', 'pesquisador')
+                                col_metodo = achar_col('tipo de pesq', 'metod')
+                                col_programa = achar_col('programa', 'pos')
+                                col_palavras = achar_col('palavra', 'chave')
+
+                                if col_titulo:
+                                    df_m = df_m[df_m[col_titulo].notna() & (df_m[col_titulo].astype(str).str.strip() != '')]
+
+                                total_obras = len(df_m)
+
+                                if total_obras == 0:
+                                    ui.label('Nenhum dado disponível para gerar indicadores.').classes('text-slate-500 italic')
+                                else:
+                                    # ---------------------------------------------------------
+                                    # 1. PLACAR PRINCIPAL (TOTAL + TIPOLOGIAS + PROGRAMAS)
+                                    # ---------------------------------------------------------
+                                    qtd_tipos = 0
+                                    if col_tipo_doc:
+                                        s_t = df_m[col_tipo_doc].dropna().astype(str).str.strip()
+                                        qtd_tipos = s_t[(s_t != '') & (s_t.str.lower() != 'nan')].nunique()
+
+                                    qtd_programas = 0
+                                    if col_programa:
+                                        s_p = df_m[col_programa].dropna().astype(str).str.strip()
+                                        qtd_programas = s_p[(s_p != '') & (s_p.str.lower() != 'nan')].nunique()
+
+                                    with ui.row().classes('w-full gap-4 flex-wrap'):
+                                        with ui.card().classes('flex-1 min-w-[200px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
+                                            ui.label('TOTAL DE PRODUÇÕES').classes('text-xs font-semibold tracking-wider text-slate-500')
+                                            ui.label(str(total_obras)).classes('text-3xl font-bold text-teal-900 mt-1')
+                                            ui.label('Patrimônio científico cadastrado').classes('text-xs text-slate-500')
+
+                                        with ui.card().classes('flex-1 min-w-[200px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-600 rounded-xl shadow-none'):
+                                            ui.label('TIPOLOGIAS DOCUMENTAIS').classes('text-xs font-semibold tracking-wider text-slate-500')
+                                            ui.label(str(qtd_tipos)).classes('text-3xl font-bold text-slate-800 mt-1')
+                                            ui.label('Formatos acadêmicos distintos').classes('text-xs text-slate-500')
+
+                                        with ui.card().classes('flex-1 min-w-[200px] p-4 bg-white border border-slate-200 border-l-4 border-l-slate-600 rounded-xl shadow-none'):
+                                            ui.label('PROGRAMAS VINCULADOS').classes('text-xs font-semibold tracking-wider text-slate-500')
+                                            ui.label(str(qtd_programas)).classes('text-3xl font-bold text-slate-800 mt-1')
+                                            ui.label('Frentes de pós e residência no acervo').classes('text-xs text-slate-500')
+
+                                    # ---------------------------------------------------------
+                                    # 2 e 3. PRODUÇÃO POR TIPO (ROSCA) + MAPA METODOLÓGICO
+                                    # ---------------------------------------------------------
+                                    with ui.row().classes('w-full gap-4 flex-wrap'):
+                                        # Produção por Tipo (Rosca)
+                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                            ui.label('Produção por Tipo de Documento').classes('text-sm font-bold text-slate-800 mb-2')
+                                            if col_tipo_doc:
+                                                cont_tipo = df_m[col_tipo_doc].dropna().astype(str).str.strip()
+                                                cont_tipo = cont_tipo[(cont_tipo != '') & (cont_tipo.str.lower() != 'nan')].value_counts()
+                                                dados_pizza = [{'name': k, 'value': int(v)} for k, v in cont_tipo.items()]
+                                                ui.echart({
+                                                    'tooltip': {'trigger': 'item'},
+                                                    'color': ['#115e59', '#0f766e', '#334155', '#64748b', '#0d9488', '#94a3b8'],
+                                                    'legend': {'bottom': 0, 'textStyle': {'fontSize': 11}},
+                                                    'series': [{
+                                                        'type': 'pie',
+                                                        'radius': ['42%', '70%'],
+                                                        'center': ['50%', '44%'],
+                                                        'itemStyle': {'borderRadius': 6, 'borderColor': '#fff', 'borderWidth': 2},
+                                                        'label': {'show': True, 'formatter': '{c}'},
+                                                        'data': dados_pizza,
+                                                    }]
+                                                }).classes('w-full h-64')
+                                            else:
+                                                ui.label('Coluna Tipo de documento não encontrada.').classes('text-xs text-slate-500')
+
+                                        # Mapa Metodológico
+                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                            ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
+                                            ui.label('Perfil metodológico e nível de evidência do acervo').classes('text-xs text-slate-500 mb-3')
+                                            if col_metodo:
+                                                s_met = df_m[col_metodo].dropna().astype(str).str.strip()
+                                                s_met = s_met[(s_met != '') & (s_met.str.lower() != 'nan')].value_counts().head(7)
+                                                total_met = s_met.sum() or 1
+                                                for nome_m, qtd_m in s_met.items():
+                                                    perc = round((qtd_m / total_met) * 100, 1)
+                                                    with ui.column().classes('w-full gap-1 mb-2'):
+                                                        with ui.row().classes('w-full justify-between text-xs'):
+                                                            ui.label(nome_m).classes('font-medium text-slate-700')
+                                                            ui.label(f'{qtd_m} ({perc}%)').classes('font-semibold text-teal-900')
+                                                        ui.linear_progress(value=qtd_m / total_met, show_value=False).props('color="teal-9" track-color="grey-3" rounded').classes('h-2')
+                                            else:
+                                                ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
+
+                                    # ---------------------------------------------------------
+                                    # 4 e 5. ATUAÇÃO ASSISTENCIAL + NUVEM DE CONHECIMENTO
+                                    # ---------------------------------------------------------
+                                    with ui.row().classes('w-full gap-4 flex-wrap'):
+                                        # Atuação Assistencial (Mapeamento automático pelo Título + Palavras-chaves)
+                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                            ui.label('Atuação Assistencial (Linhas de Cuidado)').classes('text-sm font-bold text-slate-800')
+                                            ui.label('Setores identificados nos temas e títulos dos estudos').classes('text-xs text-slate-500 mb-3')
+
+                                            mapa_setores = {
+                                                'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
+                                                'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
+                                                'Aleitamento Materno / Banco de Leite': ['aleitamento', 'amamenta', 'leite humano', 'banco de leite', 'blh', 'lactac'],
+                                                'Gestação de Alto Risco / Casa da Gestante': ['gestac', 'pre-natal', 'pré-natal', 'puerper', 'gestante', 'hipertens', 'pre-eclamps', 'pré-eclâmps', 'cgp'],
+                                                'Gestão, Segurança e Qualidade Hospitalar': ['seguranca do paciente', 'segurança do paciente', 'gestao', 'gestão', 'indicador', 'protocolo', 'infecc', 'humanizac'],
+                                            }
+                                            contagem_setores = Counter()
+                                            for _, linha in df_m.iterrows():
+                                                txt_t = str(linha.get(col_titulo, '')).lower() if col_titulo else ''
+                                                txt_p = str(linha.get(col_palavras, '')).lower() if col_palavras else ''
+                                                texto_busca = f'{txt_t} {txt_p}'
+                                                for setor, radicais in mapa_setores.items():
+                                                    if any(r in texto_busca for r in radicais):
+                                                        contagem_setores[setor] += 1
+
+                                            if contagem_setores:
+                                                max_setor = max(contagem_setores.values()) or 1
+                                                for setor, qtd_s in contagem_setores.most_common():
+                                                    with ui.column().classes('w-full gap-1 mb-2'):
+                                                        with ui.row().classes('w-full justify-between text-xs'):
+                                                            ui.label(setor).classes('font-medium text-slate-700')
+                                                            ui.label(f'{qtd_s} estudos').classes('font-semibold text-teal-900')
+                                                        ui.linear_progress(value=qtd_s / max_setor, show_value=False).props('color="blue-grey-7" track-color="grey-3" rounded').classes('h-2')
+                                            else:
+                                                ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
+
+                                        # Nuvem de Conhecimento (Tendências / Palavras-chave)
+                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                            ui.label('Nuvem de Conhecimento (Temas Mais Frequentes)').classes('text-sm font-bold text-slate-800')
+                                            ui.label('Principais descritores e palavras-chave presentes nas produções').classes('text-xs text-slate-500 mb-3')
+
+                                            termos_cont = Counter()
+                                            if col_palavras:
+                                                for celula in df_m[col_palavras].dropna():
+                                                    partes = re.split(r'[;,/•|\n]+|\.\s+', str(celula))
+                                                    for p in partes:
+                                                        termo = p.strip().strip('.').strip()
+                                                        if len(termo) > 2 and termo.lower() != 'nan':
+                                                            termos_cont[termo.capitalize()] += 1
+
+                                            if termos_cont:
+                                                with ui.row().classes('w-full gap-2 flex-wrap'):
+                                                    for termo, freq in termos_cont.most_common(18):
+                                                        destaque = 'bg-teal-900 text-white font-semibold' if freq >= 5 else 'bg-slate-100 text-slate-700 border border-slate-200'
+                                                        with ui.row().classes(f'px-3 py-1 rounded-full text-xs items-center gap-1.5 {destaque}'):
+                                                            ui.label(termo)
+                                                            ui.label(f'({freq})').classes('opacity-80')
+                                            else:
+                                                ui.label('Nenhuma palavra-chave cadastrada.').classes('text-xs text-slate-500')
+
+                                    # ---------------------------------------------------------
+                                    # ÁREA RESTRITA DA GESTÃO (PROTEGIDA POR SENHA)
+                                    # ---------------------------------------------------------
+                                    ui.separator().classes('my-2')
+                                    with ui.card().classes('w-full p-4 bg-slate-100 border border-slate-300 rounded-xl shadow-none'):
+                                        with ui.row().classes('w-full items-center justify-between flex-wrap gap-3'):
+                                            with ui.row().classes('items-center gap-2'):
+                                                ui.icon('lock', size='sm').classes('text-slate-700')
+                                                with ui.column().classes('gap-0'):
+                                                    ui.label('Painel Estratégico da Gestão').classes('text-sm font-bold text-slate-800')
+                                                    ui.label('Acesso restrito à coordenação: ranking por programas e pesquisadores').classes('text-xs text-slate-600')
+
+                                            linha_login = ui.row().classes('items-center gap-2')
+                                            with linha_login:
+                                                senha_input = ui.input(placeholder='Senha da gestão', password=True, password_toggle_button=True).props('dense outlined bg-color="white"').classes('w-44')
+
+                                        area_restrita = ui.column().classes('w-full gap-4 mt-4')
+                                        area_restrita.visible = False
+
+                                        def desbloquear_gestao():
+                                            if senha_input.value == SENHA_GESTAO:
+                                                area_restrita.visible = True
+                                                linha_login.visible = False
+                                                ui.notify('Painel da Gestão desbloqueado.', color='positive')
+                                            else:
+                                                ui.notify('Senha incorreta.', color='negative')
+
+                                        with linha_login:
+                                            ui.button('Desbloquear', icon='key', on_click=desbloquear_gestao).props('unelevated no-caps color="teal-9" text-color="white"').classes('!bg-teal-800 !text-white font-semibold px-3')
+
+                                        with area_restrita:
+                                            with ui.row().classes('w-full gap-4 flex-wrap'):
+                                                # 6. Produção por Programa da Pós
+                                                with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                                    ui.label('Produção por Programa de Pós / Residência').classes('text-sm font-bold text-slate-800 mb-3')
+                                                    if col_programa:
+                                                        s_prog = df_m[col_programa].dropna().astype(str).str.strip()
+                                                        s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts()
+                                                        max_p = s_prog.max() if not s_prog.empty else 1
+                                                        for prog, qtd_p in s_prog.items():
+                                                            with ui.column().classes('w-full gap-1 mb-2.5'):
+                                                                with ui.row().classes('w-full justify-between text-xs'):
+                                                                    ui.label(prog).classes('font-medium text-slate-700')
+                                                                    ui.label(f'{qtd_p} produções').classes('font-bold text-teal-900')
+                                                                ui.linear_progress(value=qtd_p / max_p, show_value=False).props('color="teal-8" track-color="grey-3" rounded').classes('h-2')
+                                                    else:
+                                                        ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
+
+                                                # 7. Ranking de Orientadores e Autores
+                                                with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                                    ui.label('Top Orientadores / Pesquisadores').classes('text-sm font-bold text-slate-800 mb-2')
+                                                    cont_orient = Counter()
+                                                    if col_orientador:
+                                                        for cel in df_m[col_orientador].dropna():
+                                                            for nome in re.split(r'[;,/|\n]+', str(cel)):
+                                                                n = nome.strip()
+                                                                if len(n) > 2 and n.lower() != 'nan':
+                                                                    cont_orient[n] += 1
+                                                    if cont_orient:
+                                                        for pos, (nome_o, qtd_o) in enumerate(cont_orient.most_common(8), start=1):
+                                                            with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
+                                                                ui.label(f'{pos}. {nome_o}').classes('text-slate-700 font-medium')
+                                                                ui.label(f'{qtd_o} orient.').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
+                                                    else:
+                                                        ui.label('Sem dados de orientação.').classes('text-xs text-slate-500')
+
+                                                    ui.separator().classes('my-3')
+                                                    ui.label('Top Autores Mais Produtivos').classes('text-sm font-bold text-slate-800 mb-2')
+                                                    cont_aut = Counter()
+                                                    if col_autores:
+                                                        for cel in df_m[col_autores].dropna():
+                                                            for nome in re.split(r'[;\n|]+', str(cel)):
+                                                                n = nome.strip()
+                                                                if len(n) > 2 and n.lower() != 'nan':
+                                                                    cont_aut[n] += 1
+                                                    if cont_aut:
+                                                        for pos, (nome_a, qtd_a) in enumerate(cont_aut.most_common(8), start=1):
+                                                            with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
+                                                                ui.label(f'{pos}. {nome_a}').classes('text-slate-700 font-medium')
+                                                                ui.label(f'{qtd_a} obras').classes('px-2 py-0.5 bg-slate-100 text-slate-800 rounded font-semibold')
+
+                            except Exception as e:
+                                ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
+
+                        dialog_metricas.open()
+
+                    with ui.row().classes('w-full justify-end mt-2'):
+                        ui.button('Fechar', on_click=dialog_metricas.close).props('unelevated no-caps color="teal-9" text-color="white"').classes('!bg-teal-800 !text-white font-semibold px-5')
     
                 # =========================================================
                 # CARROSSEL DE DESTAQUES (4 SLIDES - PALETA CONFORTÁVEL)
@@ -291,6 +563,13 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 icon='info',
                                 on_click=dialog_sobre.open
                             ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
+                    # 👇 COLE O BOTÃO AQUI (fora do carrossel, alinhado com "with ui.carousel") 👇
+                    with ui.row().classes('w-full justify-end mb-3'):
+                        ui.button(
+                            'Acervo em Números (Indicadores)',
+                            icon='analytics',
+                            on_click=abrir_painel_metricas
+                        ).props('outline no-caps rounded color="teal-9"').classes('font-semibold px-4 bg-white')
 
                     # SLIDE 2: Como Submeter seu Trabalho
                     with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-slate-800 via-teal-900 to-emerald-900 flex items-center justify-center'):
@@ -336,6 +615,9 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 icon='verified_user',
                                 on_click=dialog_cep.open
                             ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
+
+                    
+                
                 # 1. BARRA DE PESQUISA PRINCIPAL
                 with ui.card().classes('w-full p-2 bg-white rounded-full shadow-md border border-emerald-100'):
                     with ui.row().classes('w-full items-center no-wrap pl-4'):
