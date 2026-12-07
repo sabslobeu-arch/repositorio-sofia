@@ -375,24 +375,61 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                             else:
                                                 ui.label('Coluna Tipo de documento não encontrada.').classes('text-xs text-slate-500')
 
+                                    
                                         # Mapa Metodológico
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                             ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
                                             ui.label('Perfil metodológico e nível de evidência do acervo').classes('text-xs text-slate-500 mb-3')
+
+                                            def padronizar_metodologia(texto_bruto: str):
+                                                limpo = ' '.join(str(texto_bruto).strip().split())
+                                                if not limpo or limpo.lower() == 'nan':
+                                                    return None, None
+
+                                                # Chave sem acento e em minúsculo para agrupar variações
+                                                chave = (
+                                                    limpo.lower()
+                                                    .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                                                    .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                                                    .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                                                    .replace('ú', 'u').replace('ç', 'c')
+                                                )
+
+                                                # Rótulo padronizado (mantém conectores curtos em minúsculo)
+                                                conectores = {'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'por'}
+                                                palavras = limpo.lower().split()
+                                                rotulo = ' '.join(
+                                                    p if (idx > 0 and p in conectores) else p.capitalize()
+                                                    for idx, p in enumerate(palavras)
+                                                )
+                                                return chave, rotulo
+
                                             if col_metodo:
-                                                s_met = df_m[col_metodo].dropna().astype(str).str.strip()
-                                                s_met = s_met[(s_met != '') & (s_met.str.lower() != 'nan')].value_counts().head(7)
-                                                total_met = s_met.sum() or 1
-                                                for nome_m, qtd_m in s_met.items():
-                                                    perc = round((qtd_m / total_met) * 100, 1)
-                                                    with ui.column().classes('w-full gap-1 mb-2'):
-                                                        with ui.row().classes('w-full justify-between text-xs'):
-                                                            ui.label(nome_m).classes('font-medium text-slate-700')
-                                                            ui.label(f'{qtd_m} ({perc}%)').classes('font-semibold text-teal-900')
-                                                        ui.linear_progress(value=qtd_m / total_met, show_value=False).props('color="teal-9" track-color="grey-3" rounded').classes('h-2')
+                                                cont_met = Counter()
+                                                rotulos_met = {}
+
+                                                for val in df_m[col_metodo].dropna():
+                                                    chave, rotulo = padronizar_metodologia(val)
+                                                    if chave:
+                                                        cont_met[chave] += 1
+                                                        if chave not in rotulos_met:
+                                                            rotulos_met[chave] = rotulo
+
+                                                if cont_met:
+                                                    top_met = cont_met.most_common(7)
+                                                    total_met = sum(cont_met.values()) or 1
+                                                    for chave_m, qtd_m in top_met:
+                                                        nome_m = rotulos_met[chave_m]
+                                                        perc = round((qtd_m / total_met) * 100, 1)
+                                                        with ui.column().classes('w-full gap-1 mb-2'):
+                                                            with ui.row().classes('w-full justify-between text-xs'):
+                                                                ui.label(nome_m).classes('font-medium text-slate-700')
+                                                                ui.label(f'{qtd_m} ({perc}%)').classes('font-semibold text-teal-900')
+                                                            ui.linear_progress(value=qtd_m / total_met, show_value=False).props('color="teal-9" track-color="grey-3" rounded').classes('h-2')
+                                                else:
+                                                    ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
                                             else:
                                                 ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
-
                                     # ---------------------------------------------------------
                                     # 4 e 5. ATUAÇÃO ASSISTENCIAL + NUVEM DE CONHECIMENTO
                                     # ---------------------------------------------------------
@@ -502,38 +539,107 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
 
                                                 # 7. Ranking de Orientadores e Autores
+                                                # 7. Ranking de Orientadores e Autores (com limpeza de títulos)
                                                 with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                                    
+                                                    # Função que remove Dra., Profa., Doutora, Me., Enf., etc. e unifica acentos/maiúsculas
+                                                    padrao_titulos = re.compile(
+                                                        r'\b('
+                                                        r'profa?\.?|professora?|'
+                                                        r'dra?\.?|doutora?|drª\.?|profª\.?|'
+                                                        r'me\.?|ma\.?|mestra?|mestre|'
+                                                        r'esp\.?|especialista|'
+                                                        r'enfa?\.?|enfermeira?|enfermeiro|'
+                                                        r'fisio\.?|fisioterapeuta|'
+                                                        r'med\.?|médica?|médico|medica?|medico|'
+                                                        r'nutri\.?|psic\.?|fono\.?|'
+                                                        r'orientadora?|coorientadora?|co-orientadora?|pesquisadora?'
+                                                        r')\b[\s\.:,-]*',
+                                                        flags=re.IGNORECASE
+                                                    )
+
+                                                    def limpar_e_chavear_nome(texto_bruto: str):
+                                                        # Remove conteúdos entre parênteses como "(Orientadora)"
+                                                        limpo = re.sub(r'\([^)]*\)', ' ', texto_bruto)
+                                                        # Remove títulos repetidos (ex: "Profa. Dra. Aryanne" -> "Aryanne")
+                                                        for _ in range(3):
+                                                            limpo = padrao_titulos.sub(' ', limpo)
+                                                        # Limpa pontuação solta nas pontas e espaços duplos
+                                                        limpo = re.sub(r'^[\s\.,;:-]+|[\s\.,;:-]+$', '', limpo)
+                                                        limpo = ' '.join(limpo.split())
+
+                                                        if len(limpo) <= 2 or limpo.lower() == 'nan':
+                                                            return None, None
+
+                                                        # Formata bonito para exibir (Ex: "Aryanne Silva")
+                                                        particulas = {'de', 'da', 'do', 'das', 'dos', 'e'}
+                                                        nome_exibicao = ' '.join(
+                                                            p.lower() if p.lower() in particulas else p.capitalize()
+                                                            for p in limpo.split()
+                                                        )
+
+                                                        # Cria chave sem acento para somar "Aryánne" e "Aryanne" juntas
+                                                        chave = (
+                                                            nome_exibicao.lower()
+                                                            .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                                                            .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                                                            .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                                                            .replace('ú', 'u').replace('ç', 'c')
+                                                        )
+                                                        return chave, nome_exibicao
+
+                                                    # --- TOP ORIENTADORES ---
                                                     ui.label('Top Orientadores / Pesquisadores').classes('text-sm font-bold text-slate-800 mb-2')
                                                     cont_orient = Counter()
+                                                    nomes_orient_display = {}
+
                                                     if col_orientador:
                                                         for cel in df_m[col_orientador].dropna():
-                                                            for nome in re.split(r'[;,/|\n]+', str(cel)):
-                                                                n = nome.strip()
-                                                                if len(n) > 2 and n.lower() != 'nan':
-                                                                    cont_orient[n] += 1
+                                                            # Evita contar a mesma pessoa 2x na mesma linha
+                                                            vistos_na_linha = set()
+                                                            for parte in re.split(r'[;,/|\n]+|\s+e\s+', str(cel)):
+                                                                chave, exibicao = limpar_e_chavear_nome(parte)
+                                                                if chave and chave not in vistos_na_linha:
+                                                                    vistos_na_linha.add(chave)
+                                                                    cont_orient[chave] += 1
+                                                                    # Guarda sempre a versão mais completa do nome para exibir
+                                                                    if chave not in nomes_orient_display or len(exibicao) > len(nomes_orient_display[chave]):
+                                                                        nomes_orient_display[chave] = exibicao
+
                                                     if cont_orient:
-                                                        for pos, (nome_o, qtd_o) in enumerate(cont_orient.most_common(8), start=1):
+                                                        for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(8), start=1):
+                                                            perc_o = round((qtd_o / total_obras) * 100, 1)
+                                                            nome_final = nomes_orient_display[chave_o]
                                                             with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
-                                                                ui.label(f'{pos}. {nome_o}').classes('text-slate-700 font-medium')
-                                                                ui.label(f'{qtd_o} orient.').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
+                                                                ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
+                                                                ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
                                                     else:
                                                         ui.label('Sem dados de orientação.').classes('text-xs text-slate-500')
 
+                                                    # --- TOP AUTORES ---
                                                     ui.separator().classes('my-3')
                                                     ui.label('Top Autores Mais Produtivos').classes('text-sm font-bold text-slate-800 mb-2')
                                                     cont_aut = Counter()
+                                                    nomes_aut_display = {}
+
                                                     if col_autores:
                                                         for cel in df_m[col_autores].dropna():
-                                                            for nome in re.split(r'[;\n|]+', str(cel)):
-                                                                n = nome.strip()
-                                                                if len(n) > 2 and n.lower() != 'nan':
-                                                                    cont_aut[n] += 1
-                                                    if cont_aut:
-                                                        for pos, (nome_a, qtd_a) in enumerate(cont_aut.most_common(8), start=1):
-                                                            with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
-                                                                ui.label(f'{pos}. {nome_a}').classes('text-slate-700 font-medium')
-                                                                ui.label(f'{qtd_a} obras').classes('px-2 py-0.5 bg-slate-100 text-slate-800 rounded font-semibold')
+                                                            vistos_aut = set()
+                                                            for parte in re.split(r'[;\n|]+', str(cel)):
+                                                                chave, exibicao = limpar_e_chavear_nome(parte)
+                                                                if chave and chave not in vistos_aut:
+                                                                    vistos_aut.add(chave)
+                                                                    cont_aut[chave] += 1
+                                                                    if chave not in nomes_aut_display or len(exibicao) > len(nomes_aut_display[chave]):
+                                                                        nomes_aut_display[chave] = exibicao
 
+                                                    if cont_aut:
+                                                        for pos, (chave_a, qtd_a) in enumerate(cont_aut.most_common(8), start=1):
+                                                            perc_a = round((qtd_a / total_obras) * 100, 1)
+                                                            nome_final_a = nomes_aut_display[chave_a]
+                                                            with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
+                                                                ui.label(f'{pos}. {nome_final_a}').classes('text-slate-700 font-medium')
+                                                                ui.label(f'{qtd_a} ({perc_a}%)').classes('px-2 py-0.5 bg-slate-100 text-slate-800 rounded font-semibold')
                             except Exception as e:
                                 ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
 
