@@ -563,13 +563,8 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 icon='info',
                                 on_click=dialog_sobre.open
                             ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
-                    # 👇 COLE O BOTÃO AQUI (fora do carrossel, alinhado com "with ui.carousel") 👇
-                    with ui.row().classes('w-full justify-end mb-3'):
-                        ui.button(
-                            'Acervo em Números (Indicadores)',
-                            icon='analytics',
-                            on_click=abrir_painel_metricas
-                        ).props('outline no-caps rounded color="teal-9"').classes('font-semibold px-4 bg-white')
+
+                
 
                     # SLIDE 2: Como Submeter seu Trabalho
                     with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-slate-800 via-teal-900 to-emerald-900 flex items-center justify-center'):
@@ -616,7 +611,20 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 on_click=dialog_cep.open
                             ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
 
-                    
+                    # SLIDE 5: Indicadores e Métricas do Acervo
+                    with ui.carousel_slide().classes('p-0 bg-gradient-to-r from-slate-900 via-teal-900 to-teal-800 flex items-center justify-center'):
+                        with ui.row().classes('w-full max-w-4xl px-12 sm:px-16 items-center justify-between flex-wrap gap-4'):
+                            with ui.column().classes('gap-1 max-w-xl'):
+                                ui.label('TRANSPARÊNCIA E IMPACTO').classes('text-xs font-semibold tracking-widest text-teal-200/90')
+                                ui.label('Indicadores Científicos').classes('text-2xl sm:text-3xl font-bold text-slate-50 leading-tight')
+                                ui.label(
+                                    'Explore as estatísticas do acervo, linhas de cuidado estudadas, metodologias e painel da gestão.'
+                                ).classes('text-sm text-slate-200 mt-1')
+                            ui.button(
+                                'Ver Métricas',
+                                icon='analytics',
+                                on_click=abrir_painel_metricas
+                            ).props('unelevated no-caps rounded color="grey-2" text-color="teal-10"').classes('font-semibold px-5 py-2 shadow-sm !bg-slate-100 !text-teal-950 hover:!bg-white')
                 
                 # 1. BARRA DE PESQUISA PRINCIPAL
                 with ui.card().classes('w-full p-2 bg-white rounded-full shadow-md border border-emerald-100'):
