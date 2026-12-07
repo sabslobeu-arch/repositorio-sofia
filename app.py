@@ -16,6 +16,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RLImage, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 # --- FUNÇÃO DE EXPORTAÇÃO INTELIGENTE (Guilhotina Absoluta) ---
 def exportar_resultados():
@@ -377,7 +378,8 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                             spaceAfter=8,
                         )
 
-                        data_exportacao = datetime.now().strftime('%d/%m/%Y às %H:%M')
+                        agora_br = datetime.now(ZoneInfo('America/Sao_Paulo'))
+                        data_exportacao = agora_br.strftime('%d/%m/%Y às %H:%M')
                         total_obras = len(df_m)
 
                         total_tipos = 0
