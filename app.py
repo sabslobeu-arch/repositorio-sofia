@@ -467,9 +467,10 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                 ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
 
                                         # Nuvem de Conhecimento (Tendências / Palavras-chave)
+                                        # Nuvem de Conhecimento (Formato de Nuvem com ui.echart)
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                             ui.label('Nuvem de Conhecimento (Temas Mais Frequentes)').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Principais descritores e palavras-chave presentes nas produções').classes('text-xs text-slate-500 mb-3')
+                                            ui.label('Tamanho proporcional à frequência das palavras-chave no acervo').classes('text-xs text-slate-500 mb-2')
 
                                             termos_cont = Counter()
                                             if col_palavras:
@@ -480,16 +481,57 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         if len(termo) > 2 and termo.lower() != 'nan':
                                                             termos_cont[termo.capitalize()] += 1
 
-                                            if termos_cont:
-                                                with ui.row().classes('w-full gap-2 flex-wrap'):
-                                                    for termo, freq in termos_cont.most_common(18):
-                                                        destaque = 'bg-teal-900 text-white font-semibold' if freq >= 5 else 'bg-slate-100 text-slate-700 border border-slate-200'
-                                                        with ui.row().classes(f'px-3 py-1 rounded-full text-xs items-center gap-1.5 {destaque}'):
-                                                            ui.label(termo)
-                                                            ui.label(f'({freq})').classes('opacity-80')
+                                            top_termos = termos_cont.most_common(16)
+                                            if top_termos:
+                                                max_freq = max(q for _, q in top_termos) or 1
+                                                min_freq = min(q for _, q in top_termos)
+
+                                                # Distribui os pontos em formato de nuvem (elipse centralizada)
+                                                import math
+                                                paleta = ['#0f766e', '#115e59', '#1e293b', '#334155', '#0d9488', '#475569']
+                                                pontos_nuvem = []
+                                                total_p = len(top_termos)
+
+                                                for idx, (termo, freq) in enumerate(top_termos):
+                                                    if max_freq == min_freq:
+                                                        tam_fonte = 18
+                                                    else:
+                                                        tam_fonte = int(12 + ((freq - min_freq) / (max_freq - min_freq)) * 16)
+
+                                                    # Espiral suave para formar o corpo da nuvem
+                                                    angulo = idx * 2.39996  # ângulo áureo
+                                                    raio = 0.18 + 0.72 * math.sqrt((idx + 0.5) / total_p)
+                                                    x_pos = round(5 + raio * 3.8 * math.cos(angulo), 2)
+                                                    y_pos = round(5 + raio * 2.6 * math.sin(angulo), 2)
+
+                                                    pontos_nuvem.append({
+                                                        'name': termo,
+                                                        'value': [x_pos, y_pos, freq],
+                                                        'label': {
+                                                            'show': True,
+                                                            'formatter': termo,
+                                                            'fontSize': tam_fonte,
+                                                            'fontWeight': 'bold' if freq >= max_freq * 0.6 else 'normal',
+                                                            'color': paleta[idx % len(paleta)],
+                                                        }
+                                                    })
+
+                                                ui.echart({
+                                                    'tooltip': {
+                                                        'trigger': 'item',
+                                                        'formatter': '{b}: {c[2]} ocorrência(s)'
+                                                    },
+                                                    'grid': {'left': 0, 'right': 0, 'top': 0, 'bottom': 0},
+                                                    'xAxis': {'min': 0, 'max': 10, 'show': False},
+                                                    'yAxis': {'min': 0, 'max': 10, 'show': False},
+                                                    'series': [{
+                                                        'type': 'scatter',
+                                                        'symbolSize': 1,
+                                                        'data': pontos_nuvem,
+                                                    }]
+                                                }).classes('w-full h-64')
                                             else:
                                                 ui.label('Nenhuma palavra-chave cadastrada.').classes('text-xs text-slate-500')
-
                                     # ---------------------------------------------------------
                                     # ÁREA RESTRITA DA GESTÃO (PROTEGIDA POR SENHA)
                                     # ---------------------------------------------------------
