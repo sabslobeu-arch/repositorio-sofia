@@ -284,6 +284,48 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     ui.separator().classes('mb-4')
                     container_metricas = ui.column().classes('w-full gap-6')
 
+                    def classificar_tipo_pesquisa(texto_bruto: str) -> str:
+                        if not texto_bruto or str(texto_bruto).strip().lower() in ('', 'nan', 'none'):
+                            return 'Não informado'
+
+                        t = ' '.join(str(texto_bruto).lower().strip().split())
+                        t = (
+                            t.replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                             .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                             .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                             .replace('ú', 'u').replace('ç', 'c')
+                        )
+
+                        if 'revisao integrativa' in t:
+                            return 'Revisão Integrativa'
+
+                        if 'revisao' in t or 'bibliografica' in t:
+                            return 'Outras Revisões e Escopo'
+
+                        if 'relato de caso' in t or 'relato de experiencia' in t:
+                            return 'Relato de Caso / Experiência'
+
+                        if 'misto' in t or 'quanti-qualit' in t or 'quali/quantit' in t or ('qualitativa' in t and 'quantitativa' in t):
+                            return 'Métodos Mistos / Quanti-Qualitativo'
+
+                        if 'ensaio clinico' in t or 'quase experimental' in t or 'quase-experimental' in t:
+                            return 'Ensaio Clínico / Quase-Experimental'
+
+                        if 'qualitativ' in t:
+                            return 'Estudo Qualitativo'
+
+                        if any(k in t for k in [
+                            'coorte', 'quantitativ', 'observacional', 'epidemiologico',
+                            'transversal', 'retrospectiv', 'prospectiv', 'longitudinal',
+                            'ecologico', 'documental'
+                        ]):
+                            return 'Estudo Quantitativo / Observacional'
+
+                        if any(k in t for k in ['metodologic', 'protocolo', 'procedimento', 'analise']):
+                            return 'Metodológico / Protocolo / Outros'
+
+                        return 'Outros'
+
                     def abrir_painel_metricas():
                         container_metricas.clear()
                         with container_metricas:
@@ -376,50 +418,23 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                 ui.label('Coluna Tipo de documento não encontrada.').classes('text-xs text-slate-500')
 
                                     
+                    
                                         # Mapa Metodológico
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                             ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
                                             ui.label('Perfil metodológico e nível de evidência do acervo').classes('text-xs text-slate-500 mb-3')
 
-                                            def padronizar_metodologia(texto_bruto: str):
-                                                limpo = ' '.join(str(texto_bruto).strip().split())
-                                                if not limpo or limpo.lower() == 'nan':
-                                                    return None, None
-
-                                                # Chave sem acento e em minúsculo para agrupar variações
-                                                chave = (
-                                                    limpo.lower()
-                                                    .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
-                                                    .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
-                                                    .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
-                                                    .replace('ú', 'u').replace('ç', 'c')
-                                                )
-
-                                                # Rótulo padronizado (mantém conectores curtos em minúsculo)
-                                                conectores = {'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'nos', 'nas', 'por'}
-                                                palavras = limpo.lower().split()
-                                                rotulo = ' '.join(
-                                                    p if (idx > 0 and p in conectores) else p.capitalize()
-                                                    for idx, p in enumerate(palavras)
-                                                )
-                                                return chave, rotulo
-
                                             if col_metodo:
                                                 cont_met = Counter()
-                                                rotulos_met = {}
-
                                                 for val in df_m[col_metodo].dropna():
-                                                    chave, rotulo = padronizar_metodologia(val)
-                                                    if chave:
-                                                        cont_met[chave] += 1
-                                                        if chave not in rotulos_met:
-                                                            rotulos_met[chave] = rotulo
+                                                    cat = classificar_tipo_pesquisa(val)
+                                                    if cat != 'Não informado':
+                                                        cont_met[cat] += 1
 
                                                 if cont_met:
-                                                    top_met = cont_met.most_common(7)
+                                                    top_met = cont_met.most_common(8)
                                                     total_met = sum(cont_met.values()) or 1
-                                                    for chave_m, qtd_m in top_met:
-                                                        nome_m = rotulos_met[chave_m]
+                                                    for nome_m, qtd_m in top_met:
                                                         perc = round((qtd_m / total_met) * 100, 1)
                                                         with ui.column().classes('w-full gap-1 mb-2'):
                                                             with ui.row().classes('w-full justify-between text-xs'):
