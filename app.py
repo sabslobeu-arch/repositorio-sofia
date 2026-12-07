@@ -448,13 +448,13 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     # ---------------------------------------------------------
                                     # 4 e 5. PROGRAMA DA PÓS + NUVEM DE CONHECIMENTO
                                     # ---------------------------------------------------------
-                                    # Produção por Programa de Pós / Residência (Área Pública)
+                                    # Produção por Programa de Pós / Residência (Top 5 - Área Pública)
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                            ui.label('Produção por Programa de Pós / Residência').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Distribuição das produções entre programas e residências').classes('text-xs text-slate-500 mb-3')
+                                            ui.label('Top 5 Programas / Residências').classes('text-sm font-bold text-slate-800')
+                                            ui.label('Programas com maior volume de produções no acervo').classes('text-xs text-slate-500 mb-3')
                                             if col_programa:
                                                 s_prog = df_m[col_programa].dropna().astype(str).str.strip()
-                                                s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts()
+                                                s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts().head(5)
                                                 max_p = s_prog.max() if not s_prog.empty else 1
                                                 for prog, qtd_p in s_prog.items():
                                                     with ui.column().classes('w-full gap-1 mb-2.5'):
@@ -464,7 +464,6 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         ui.linear_progress(value=qtd_p / max_p, show_value=False).props('color="teal-8" track-color="grey-3" rounded').classes('h-2')
                                             else:
                                                 ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
-
                                         # Nuvem de Conhecimento (Tendências / Palavras-chave)
                                         # Nuvem de Conhecimento (Formato de Nuvem com ui.echart)
                                         with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
