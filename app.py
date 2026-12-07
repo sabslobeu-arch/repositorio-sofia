@@ -596,8 +596,8 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
 
                                         
-                                                # Fator de Impacto (Placar Simples com Porcentagem - Área Restrita)
-                                                with ui.card().classes('flex-1 min-w-[240px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
+                                                # Fator de Impacto (Placar Simples com Explicação para Diretoria)
+                                                with ui.card().classes('flex-1 min-w-[260px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
                                                     ui.label('FATOR DE IMPACTO (REVISTAS)').classes('text-xs font-semibold tracking-wider text-slate-500')
 
                                                     col_revista = achar_col('revista', 'periodico', 'journal')
@@ -609,12 +609,18 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         perc_rev = round((qtd_rev / total_obras) * 100, 1)
 
                                                         ui.label(f'{perc_rev}%').classes('text-3xl font-bold text-teal-900 mt-1')
-                                                        ui.label(f'{qtd_rev} de {total_obras} produções em revistas').classes('text-xs text-slate-600 mt-1')
+                                                        ui.label(f'{qtd_rev} de {total_obras} produções em revistas').classes('text-xs font-semibold text-slate-700 mt-1')
+                                                        ui.label(
+                                                            'Proporção do acervo publicado em revistas científicas cadastradas na planilha.'
+                                                        ).classes('text-xs text-slate-500 mt-1 leading-snug')
                                                     else:
                                                         ui.label('0%').classes('text-3xl font-bold text-teal-900 mt-1')
-                                                        ui.label('Sem registros de revista na planilha').classes('text-xs text-slate-500 mt-1')
-
-                                                # 7. Ranking de Orientadores e Autores
+                                                        ui.label('Sem registros de revista na planilha').classes('text-xs font-semibold text-slate-700 mt-1')
+                                                        ui.label(
+                                                            'Proporção do acervo publicado em revistas científicas cadastradas na planilha.'
+                                                        ).classes('text-xs text-slate-500 mt-1 leading-snug')
+                                                        
+                                                
                                                 # 7. Ranking de Orientadores / Pesquisadores (Área Restrita - Gestão)
                                                 with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                                     padrao_titulos = re.compile(
