@@ -278,7 +278,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     with ui.row().classes('w-full items-center justify-between mb-2'):
                         with ui.row().classes('items-center gap-2'):
                             ui.icon('analytics', size='md').classes('text-teal-800')
-                            ui.label('Indicadores Científicos — RCSF').classes('text-xl font-bold text-slate-800')
+                            ui.label('Métricas Científicos — RCSF').classes('text-xl font-bold text-slate-800')
                         ui.button(icon='close', on_click=dialog_metricas.close).props('flat round dense color="slate-6"')
 
                     ui.separator().classes('mb-4')
@@ -288,7 +288,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                         container_metricas.clear()
                         with container_metricas:
                             try:
-                                df_m = pd.read_csv('COLE_SEU_LINK_AQUI').dropna(how='all')
+                                df_m = pd.read_csv('https://docs.google.com/spreadsheets/d/e/2PACX-1vQQG779ehUZitbl1NCLdWpt-nR0QKC9qs80cH13ZYFzIPBevuGt8GDXnb4MafKsGvNKFVwle_AeslQK/pub?output=csv ').dropna(how='all')
 
                                 # Função auxiliar para localizar colunas ignorando acentos/maiúsculas
                                 def achar_col(*termos):
@@ -618,7 +618,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                 ui.label('TRANSPARÊNCIA E IMPACTO').classes('text-xs font-semibold tracking-widest text-teal-200/90')
                                 ui.label('Indicadores Científicos').classes('text-2xl sm:text-3xl font-bold text-slate-50 leading-tight')
                                 ui.label(
-                                    'Explore as estatísticas do acervo, linhas de cuidado estudadas, metodologias e painel da gestão.'
+                                    'Explore as estatísticas do acervo e metodologias.'
                                 ).classes('text-sm text-slate-200 mt-1')
                             ui.button(
                                 'Ver Métricas',
