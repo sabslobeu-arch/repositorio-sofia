@@ -390,12 +390,12 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                             ui.label(str(qtd_programas)).classes('text-3xl font-bold text-slate-800 mt-1')
                                             ui.label('Frentes de pós e residência no acervo').classes('text-xs text-slate-500')
 
+                                
                                     # ---------------------------------------------------------
-                                    # 2 e 3. PRODUÇÃO POR TIPO (ROSCA) + MAPA METODOLÓGICO
+                                    # 2. PRODUÇÃO POR TIPO DE DOCUMENTO (ROSCA)
                                     # ---------------------------------------------------------
                                     with ui.row().classes('w-full gap-4 flex-wrap'):
-                                        # Produção por Tipo (Rosca)
-                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                        with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
                                             ui.label('Produção por Tipo de Documento').classes('text-sm font-bold text-slate-800 mb-2')
                                             if col_tipo_doc:
                                                 cont_tipo = df_m[col_tipo_doc].dropna().astype(str).str.strip()
@@ -417,149 +417,149 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                             else:
                                                 ui.label('Coluna Tipo de documento não encontrada.').classes('text-xs text-slate-500')
 
-                                    
-                    
-                                        # Mapa Metodológico
-                                        # Mapa Metodológico (Visual em Treemap com ui.echart)
-                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                            ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Área de cada bloco proporcional ao volume no acervo').classes('text-xs text-slate-500 mb-2')
-
-                                            if col_metodo:
-                                                cont_met = Counter()
-                                                for val in df_m[col_metodo].dropna():
-                                                    cat = classificar_tipo_pesquisa(val)
-                                                    if cat != 'Não informado':
-                                                        cont_met[cat] += 1
-
-                                                if cont_met:
-                                                    total_met = sum(cont_met.values()) or 1
-                                                    paleta_mapa = ['#115e59', '#0f766e', '#1e293b', '#334155', '#0d9488', '#475569', '#64748b']
-                                                    dados_mapa = []
-                                                    for idx_m, (nome_m, qtd_m) in enumerate(cont_met.most_common(8)):
-                                                        perc_m = round((qtd_m / total_met) * 100, 1)
-                                                        dados_mapa.append({
-                                                            'name': nome_m,
-                                                            'value': int(qtd_m),
-                                                            'perc': perc_m,
-                                                            'itemStyle': {'color': paleta_mapa[idx_m % len(paleta_mapa)]}
-                                                        })
-
-                                                    ui.echart({
-                                                        'tooltip': {
-                                                            'trigger': 'item',
-                                                            'formatter': '{b}: {c} ({data.perc}%)'
-                                                        },
-                                                        'series': [{
-                                                            'type': 'treemap',
-                                                            'width': '100%',
-                                                            'height': '100%',
-                                                            'roam': False,
-                                                            'nodeClick': False,
-                                                            'breadcrumb': {'show': False},
-                                                            'label': {
-                                                                'show': True,
-                                                                'formatter': '{b}\n{c}',
-                                                                'fontSize': 11,
-                                                                'color': '#ffffff'
-                                                            },
-                                                            'itemStyle': {
-                                                                'borderColor': '#ffffff',
-                                                                'borderWidth': 2,
-                                                                'gapWidth': 2
-                                                            },
-                                                            'data': dados_mapa
-                                                        }]
-                                                    }).classes('w-full h-64')
-                                                else:
-                                                    ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
-                                            else:
-                                                ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
                                     # ---------------------------------------------------------
-                                    # 4 e 5. PROGRAMA DA PÓS + NUVEM DE CONHECIMENTO
+                                    # 3. MAPA METODOLÓGICO (ESPAÇO PRÓPRIO - TREEMAP)
                                     # ---------------------------------------------------------
-                                    # Produção por Programa de Pós / Residência (Top 5 - Área Pública)
-                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                            ui.label('Top 5 Programas / Residências').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Programas com maior volume de produções no acervo').classes('text-xs text-slate-500 mb-3')
-                                            if col_programa:
-                                                s_prog = df_m[col_programa].dropna().astype(str).str.strip()
-                                                s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts().head(5)
-                                                max_p = s_prog.max() if not s_prog.empty else 1
-                                                for prog, qtd_p in s_prog.items():
-                                                    with ui.column().classes('w-full gap-1 mb-2.5'):
-                                                        with ui.row().classes('w-full justify-between text-xs'):
-                                                            ui.label(prog).classes('font-medium text-slate-700')
-                                                            ui.label(f'{qtd_p} produções').classes('font-bold text-teal-900')
-                                                        ui.linear_progress(value=qtd_p / max_p, show_value=False).props('color="teal-8" track-color="grey-3" rounded').classes('h-2')
-                                            else:
-                                                ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
-                                        # Nuvem de Conhecimento (Tendências / Palavras-chave)
-                                        # Nuvem de Conhecimento (Formato de Nuvem com ui.echart)
-                                        with ui.card().classes('flex-1 min-w-[300px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                            ui.label('Nuvem de Conhecimento (Temas Mais Frequentes)').classes('text-sm font-bold text-slate-800')
-                                            ui.label('Tamanho proporcional à frequência das palavras-chave no acervo').classes('text-xs text-slate-500 mb-2')
+                                    with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                        ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
+                                        ui.label('Área de cada bloco proporcional ao volume no acervo').classes('text-xs text-slate-500 mb-2')
 
-                                            termos_cont = Counter()
-                                            if col_palavras:
-                                                for celula in df_m[col_palavras].dropna():
-                                                    partes = re.split(r'[;,/•|\n]+|\.\s+', str(celula))
-                                                    for p in partes:
-                                                        termo = p.strip().strip('.').strip()
-                                                        if len(termo) > 2 and termo.lower() != 'nan':
-                                                            termos_cont[termo.capitalize()] += 1
+                                        if col_metodo:
+                                            cont_met = Counter()
+                                            for val in df_m[col_metodo].dropna():
+                                                cat = classificar_tipo_pesquisa(val)
+                                                if cat != 'Não informado':
+                                                    cont_met[cat] += 1
 
-                                            top_termos = termos_cont.most_common(16)
-                                            if top_termos:
-                                                max_freq = max(q for _, q in top_termos) or 1
-                                                min_freq = min(q for _, q in top_termos)
-
-                                                # Distribui os pontos em formato de nuvem (elipse centralizada)
-                                                import math
-                                                paleta = ['#0f766e', '#115e59', '#1e293b', '#334155', '#0d9488', '#475569']
-                                                pontos_nuvem = []
-                                                total_p = len(top_termos)
-
-                                                for idx, (termo, freq) in enumerate(top_termos):
-                                                    if max_freq == min_freq:
-                                                        tam_fonte = 18
-                                                    else:
-                                                        tam_fonte = int(12 + ((freq - min_freq) / (max_freq - min_freq)) * 16)
-
-                                                    # Espiral suave para formar o corpo da nuvem
-                                                    angulo = idx * 2.39996  # ângulo áureo
-                                                    raio = 0.18 + 0.72 * math.sqrt((idx + 0.5) / total_p)
-                                                    x_pos = round(5 + raio * 3.8 * math.cos(angulo), 2)
-                                                    y_pos = round(5 + raio * 2.6 * math.sin(angulo), 2)
-
-                                                    pontos_nuvem.append({
-                                                        'name': termo,
-                                                        'value': [x_pos, y_pos, freq],
-                                                        'label': {
-                                                            'show': True,
-                                                            'formatter': termo,
-                                                            'fontSize': tam_fonte,
-                                                            'fontWeight': 'bold' if freq >= max_freq * 0.6 else 'normal',
-                                                            'color': paleta[idx % len(paleta)],
-                                                        }
+                                            if cont_met:
+                                                total_met = sum(cont_met.values()) or 1
+                                                paleta_mapa = ['#115e59', '#0f766e', '#1e293b', '#334155', '#0d9488', '#475569', '#64748b']
+                                                dados_mapa = []
+                                                for idx_m, (nome_m, qtd_m) in enumerate(cont_met.most_common(8)):
+                                                    perc_m = round((qtd_m / total_met) * 100, 1)
+                                                    dados_mapa.append({
+                                                        'name': nome_m,
+                                                        'value': int(qtd_m),
+                                                        'perc': perc_m,
+                                                        'itemStyle': {'color': paleta_mapa[idx_m % len(paleta_mapa)]}
                                                     })
 
                                                 ui.echart({
                                                     'tooltip': {
                                                         'trigger': 'item',
-                                                        'formatter': '{b}: {c[2]} ocorrência(s)'
+                                                        'formatter': '{b}: {c} ({data.perc}%)'
                                                     },
-                                                    'grid': {'left': 0, 'right': 0, 'top': 0, 'bottom': 0},
-                                                    'xAxis': {'min': 0, 'max': 10, 'show': False},
-                                                    'yAxis': {'min': 0, 'max': 10, 'show': False},
                                                     'series': [{
-                                                        'type': 'scatter',
-                                                        'symbolSize': 1,
-                                                        'data': pontos_nuvem,
+                                                        'type': 'treemap',
+                                                        'width': '100%',
+                                                        'height': '100%',
+                                                        'roam': False,
+                                                        'nodeClick': False,
+                                                        'breadcrumb': {'show': False},
+                                                        'label': {
+                                                            'show': True,
+                                                            'formatter': '{b}\n{c}',
+                                                            'fontSize': 12,
+                                                            'color': '#ffffff'
+                                                        },
+                                                        'itemStyle': {
+                                                            'borderColor': '#ffffff',
+                                                            'borderWidth': 2,
+                                                            'gapWidth': 2
+                                                        },
+                                                        'data': dados_mapa
                                                     }]
-                                                }).classes('w-full h-64')
+                                                }).classes('w-full h-72')
                                             else:
-                                                ui.label('Nenhuma palavra-chave cadastrada.').classes('text-xs text-slate-500')
+                                                ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
+                                        else:
+                                            ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
+
+                                    # ---------------------------------------------------------
+                                    # 4. TOP 5 PROGRAMAS / RESIDÊNCIAS (ESPAÇO PRÓPRIO)
+                                    # ---------------------------------------------------------
+                                    with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                        ui.label('Top 5 Programas / Residências').classes('text-sm font-bold text-slate-800')
+                                        ui.label('Programas com maior volume de produções no acervo').classes('text-xs text-slate-500 mb-3')
+                                        if col_programa:
+                                            s_prog = df_m[col_programa].dropna().astype(str).str.strip()
+                                            s_prog = s_prog[(s_prog != '') & (s_prog.str.lower() != 'nan')].value_counts().head(5)
+                                            max_p = s_prog.max() if not s_prog.empty else 1
+                                            for prog, qtd_p in s_prog.items():
+                                                with ui.column().classes('w-full gap-1 mb-2.5'):
+                                                    with ui.row().classes('w-full justify-between text-xs'):
+                                                        ui.label(prog).classes('font-medium text-slate-700')
+                                                        ui.label(f'{qtd_p} produções').classes('font-bold text-teal-900')
+                                                    ui.linear_progress(value=qtd_p / max_p, show_value=False).props('color="teal-8" track-color="grey-3" rounded').classes('h-2')
+                                        else:
+                                            ui.label('Coluna Programa da pós não encontrada.').classes('text-xs text-slate-500')
+
+                                    # ---------------------------------------------------------
+                                    # 5. NUVEM DE CONHECIMENTO (ESPAÇO PRÓPRIO - FORMATO DE NUVEM)
+                                    # ---------------------------------------------------------
+                                    with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                        ui.label('Nuvem de Conhecimento (Temas Mais Frequentes)').classes('text-sm font-bold text-slate-800')
+                                        ui.label('Tamanho proporcional à frequência das palavras-chave no acervo').classes('text-xs text-slate-500 mb-2')
+
+                                        termos_cont = Counter()
+                                        if col_palavras:
+                                            for celula in df_m[col_palavras].dropna():
+                                                partes = re.split(r'[;,/•|\n]+|\.\s+', str(celula))
+                                                for p in partes:
+                                                    termo = p.strip().strip('.').strip()
+                                                    if len(termo) > 2 and termo.lower() != 'nan':
+                                                        termos_cont[termo.capitalize()] += 1
+
+                                        top_termos = termos_cont.most_common(16)
+                                        if top_termos:
+                                            max_freq = max(q for _, q in top_termos) or 1
+                                            min_freq = min(q for _, q in top_termos)
+
+                                            import math
+                                            paleta = ['#0f766e', '#115e59', '#1e293b', '#334155', '#0d9488', '#475569']
+                                            pontos_nuvem = []
+                                            total_p = len(top_termos)
+
+                                            for idx, (termo, freq) in enumerate(top_termos):
+                                                if max_freq == min_freq:
+                                                    tam_fonte = 18
+                                                else:
+                                                    tam_fonte = int(12 + ((freq - min_freq) / (max_freq - min_freq)) * 16)
+
+                                                angulo = idx * 2.39996
+                                                raio = 0.18 + 0.72 * math.sqrt((idx + 0.5) / total_p)
+                                                x_pos = round(5 + raio * 3.8 * math.cos(angulo), 2)
+                                                y_pos = round(5 + raio * 2.6 * math.sin(angulo), 2)
+
+                                                pontos_nuvem.append({
+                                                    'name': termo,
+                                                    'value': [x_pos, y_pos, freq],
+                                                    'label': {
+                                                        'show': True,
+                                                        'formatter': termo,
+                                                        'fontSize': tam_fonte,
+                                                        'fontWeight': 'bold' if freq >= max_freq * 0.6 else 'normal',
+                                                        'color': paleta[idx % len(paleta)],
+                                                    }
+                                                })
+
+                                            ui.echart({
+                                                'tooltip': {
+                                                    'trigger': 'item',
+                                                    'formatter': '{b}: {c[2]} ocorrência(s)'
+                                                },
+                                                'grid': {'left': 0, 'right': 0, 'top': 0, 'bottom': 0},
+                                                'xAxis': {'min': 0, 'max': 10, 'show': False},
+                                                'yAxis': {'min': 0, 'max': 10, 'show': False},
+                                                'series': [{
+                                                    'type': 'scatter',
+                                                    'symbolSize': 1,
+                                                    'data': pontos_nuvem,
+                                                }]
+                                            }).classes('w-full h-72')
+                                        else:
+                                            ui.label('Nenhuma palavra-chave cadastrada.').classes('text-xs text-slate-500')
+                                            
                                     # ---------------------------------------------------------
                                     # ÁREA RESTRITA DA GESTÃO (PROTEGIDA POR SENHA)
                                     # ---------------------------------------------------------
