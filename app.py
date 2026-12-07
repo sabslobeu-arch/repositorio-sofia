@@ -420,61 +420,64 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     # ---------------------------------------------------------
                                     # 3. MAPA METODOLÓGICO (ESPAÇO PRÓPRIO - TREEMAP)
                                     # ---------------------------------------------------------
-                                    with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                        ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
-                                        ui.label('Área de cada bloco proporcional ao volume no acervo').classes('text-xs text-slate-500 mb-2')
+                                    # ---------------------------------------------------------
+                                # 3. MAPA METODOLÓGICO (COMPACTO E SEM CORTES)
+                                # ---------------------------------------------------------
+                                with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                    ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
+                                    ui.label('Área de cada bloco proporcional ao volume no acervo').classes('text-xs text-slate-500 mb-2')
 
-                                        if col_metodo:
-                                            cont_met = Counter()
-                                            for val in df_m[col_metodo].dropna():
-                                                cat = classificar_tipo_pesquisa(val)
-                                                if cat != 'Não informado':
-                                                    cont_met[cat] += 1
+                                    if col_metodo:
+                                        cont_met = Counter()
+                                        for val in df_m[col_metodo].dropna():
+                                            cat = classificar_tipo_pesquisa(val)
+                                            if cat != 'Não informado':
+                                                cont_met[cat] += 1
 
-                                            if cont_met:
-                                                total_met = sum(cont_met.values()) or 1
-                                                paleta_mapa = ['#115e59', '#0f766e', '#1e293b', '#334155', '#0d9488', '#475569', '#64748b']
-                                                dados_mapa = []
-                                                for idx_m, (nome_m, qtd_m) in enumerate(cont_met.most_common(8)):
-                                                    perc_m = round((qtd_m / total_met) * 100, 1)
-                                                    dados_mapa.append({
-                                                        'name': nome_m,
-                                                        'value': int(qtd_m),
-                                                        'perc': perc_m,
-                                                        'itemStyle': {'color': paleta_mapa[idx_m % len(paleta_mapa)]}
-                                                    })
+                                        if cont_met:
+                                            total_met = sum(cont_met.values()) or 1
+                                            paleta_mapa = ['#115e59', '#0f766e', '#1e293b', '#334155', '#0d9488', '#475569']
+                                            dados_mapa = []
+                                            for idx_m, (nome_m, qtd_m) in enumerate(cont_met.most_common(6)):
+                                                perc_m = round((qtd_m / total_met) * 100, 1)
+                                                dados_mapa.append({
+                                                    'name': nome_m,
+                                                    'value': int(qtd_m),
+                                                    'perc': perc_m,
+                                                    'itemStyle': {'color': paleta_mapa[idx_m % len(paleta_mapa)]}
+                                                })
 
-                                                ui.echart({
-                                                    'tooltip': {
-                                                        'trigger': 'item',
-                                                        'formatter': '{b}: {c} ({data.perc}%)'
+                                            ui.echart({
+                                                'tooltip': {
+                                                    'trigger': 'item',
+                                                    'formatter': '{b}: {c} ({data.perc}%)'
+                                                },
+                                                'series': [{
+                                                    'type': 'treemap',
+                                                    'width': '100%',
+                                                    'height': '100%',
+                                                    'roam': False,
+                                                    'nodeClick': False,
+                                                    'breadcrumb': {'show': False},
+                                                    'label': {
+                                                        'show': True,
+                                                        'formatter': '{b} ({c})',
+                                                        'fontSize': 10,
+                                                        'color': '#ffffff',
+                                                        'overflow': 'truncate'
                                                     },
-                                                    'series': [{
-                                                        'type': 'treemap',
-                                                        'width': '100%',
-                                                        'height': '100%',
-                                                        'roam': False,
-                                                        'nodeClick': False,
-                                                        'breadcrumb': {'show': False},
-                                                        'label': {
-                                                            'show': True,
-                                                            'formatter': '{b}\n{c}',
-                                                            'fontSize': 12,
-                                                            'color': '#ffffff'
-                                                        },
-                                                        'itemStyle': {
-                                                            'borderColor': '#ffffff',
-                                                            'borderWidth': 2,
-                                                            'gapWidth': 2
-                                                        },
-                                                        'data': dados_mapa
-                                                    }]
-                                                }).classes('w-full h-72')
-                                            else:
-                                                ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
+                                                    'itemStyle': {
+                                                        'borderColor': '#ffffff',
+                                                        'borderWidth': 2,
+                                                        'gapWidth': 2
+                                                    },
+                                                    'data': dados_mapa
+                                                }]
+                                            }).classes('w-full h-52')
                                         else:
-                                            ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
-
+                                            ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
+                                    else:
+                                        ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
                                     # ---------------------------------------------------------
                                     # 4. TOP 5 PROGRAMAS / RESIDÊNCIAS (ESPAÇO PRÓPRIO)
                                     # ---------------------------------------------------------
