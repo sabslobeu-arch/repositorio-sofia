@@ -639,19 +639,55 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         return chave, nome_exibicao
 
                                                     ui.label('Ranking de Pesquisadores / Orientadores').classes('text-sm font-bold text-slate-800 mb-2')
-                                                    cont_orient = Counter()
-                                                    nomes_orient_display = {}
 
+                                                    def normalizar_chave_pessoa(nome_exibicao: str) -> str:
+                                                        sem_acento = (
+                                                            nome_exibicao.lower()
+                                                            .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                                                            .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                                                            .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                                                            .replace('ú', 'u').replace('ç', 'c')
+                                                        )
+                                                        return ' '.join(sem_acento.split())
+
+                                                    candidatos_por_linha = []
                                                     if col_orientador:
                                                         for cel in df_m[col_orientador].dropna():
                                                             vistos_na_linha = set()
                                                             for parte in re.split(r'[;,/|\n]+|\s+e\s+', str(cel)):
-                                                                chave, exibicao = limpar_e_chavear_nome(parte)
-                                                                if chave and chave not in vistos_na_linha:
-                                                                    vistos_na_linha.add(chave)
-                                                                    cont_orient[chave] += 1
-                                                                    if chave not in nomes_orient_display or len(exibicao) > len(nomes_orient_display[chave]):
-                                                                        nomes_orient_display[chave] = exibicao
+                                                                _, exibicao = limpar_e_chavear_nome(parte)
+                                                                if not exibicao:
+                                                                    continue
+                                                                tokens = exibicao.split()
+                                                                # Exige pelo menos nome e sobrenome para evitar sobras como "Silva"
+                                                                if len(tokens) < 2:
+                                                                    continue
+                                                                chave_raw = normalizar_chave_pessoa(exibicao)
+                                                                if chave_raw not in vistos_na_linha:
+                                                                    vistos_na_linha.add(chave_raw)
+                                                                    candidatos_por_linha.append((chave_raw, exibicao))
+
+                                                    # Agrupa nomes onde um é prefixo do outro (ex: "danubia mariane barbosa jardim" e "... de carvalho")
+                                                    chaves_unicas = sorted({c for c, _ in candidatos_por_linha}, key=len)
+                                                    mapa_equivalencia = {}
+                                                    for c in chaves_unicas:
+                                                        # Procura se já existe uma chave menor que seja início exato deste nome
+                                                        base_existente = None
+                                                        for anterior in chaves_unicas:
+                                                            if anterior == c:
+                                                                break
+                                                            if c.startswith(anterior + ' '):
+                                                                base_existente = anterior
+                                                                break
+                                                        mapa_equivalencia[c] = base_existente or c
+
+                                                    cont_orient = Counter()
+                                                    nomes_orient_display = {}
+                                                    for chave_raw, exibicao in candidatos_por_linha:
+                                                        chave_final = mapa_equivalencia.get(chave_raw, chave_raw)
+                                                        cont_orient[chave_final] += 1
+                                                        if chave_final not in nomes_orient_display or len(exibicao) > len(nomes_orient_display[chave_final]):
+                                                            nomes_orient_display[chave_final] = exibicao
 
                                                     if cont_orient:
                                                         for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(10), start=1):
