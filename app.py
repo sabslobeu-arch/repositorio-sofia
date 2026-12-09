@@ -146,7 +146,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
                     ui.label(
                         'De acesso aberto e gratuito, o acervo contempla trabalhos de conclusão de curso (TCCs), '
-                        'dissertações, teses, artigos produzidos por residentes, pós-graduandos, '
+                        'dissertações, teses, artigos produzidos por residentes, '
                         'profissionais da instituição e pesquisadores parceiros, fortalecendo o ensino, a pesquisa '
                         'e a assistência humanizada no SUS.'
                     ).classes('text-sm text-slate-600 leading-relaxed mb-4')
@@ -163,7 +163,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     ui.separator().classes('mb-4')
 
                     ui.label(
-                        'A submissão de produções científicas (TCCs, dissertações, teses, artigos e produções técnicas) '
+                        'A submissão de produções científicas (TCCs, dissertações, teses, e artigos) '
                         'para integração ao acervo do Repositório Científico Sofia Feldman (RCSF) deve ser solicitada '
                         'diretamente à Biblioteca do Hospital Sofia Feldman.'
                     ).classes('text-sm text-slate-700 leading-relaxed mb-3')
@@ -289,7 +289,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                     with ui.row().classes('w-full items-center justify-between mb-2'):
                         with ui.row().classes('items-center gap-2'):
                             ui.icon('analytics', size='md').classes('text-teal-800')
-                            ui.label('Métricas Científicos — RCSF').classes('text-xl font-bold text-slate-800')
+                            ui.label('Métricas Científicas — RCSF').classes('text-xl font-bold text-slate-800')
                         ui.button(icon='close', on_click=dialog_metricas.close).props('flat round dense color="slate-6"')
 
                     ui.separator().classes('mb-4')
@@ -719,15 +719,13 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                 ui.label('Coluna Tipo de documento não encontrada.').classes('text-xs text-slate-500')
 
                                    
-                                # ---------------------------------------------------------
-                                # 3. MAPA METODOLÓGICO (COMPACTO E SEM CORTES)
-                                # ---------------------------------------------------------
+                        
                                 # ---------------------------------------------------------
                                 # 3. MAPA METODOLÓGICO (BARRAS HORIZONTAIS - SEM CORTES)
                                 # ---------------------------------------------------------
                                 with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                    ui.label('Mapa Metodológico (Tipo de Pesquisa)').classes('text-sm font-bold text-slate-800')
-                                    ui.label('Distribuição das metodologias padronizadas no acervo').classes('text-xs text-slate-500 mb-2')
+                                    ui.label('Mapa Metodológico').classes('text-sm font-bold text-slate-800')
+                                    ui.label('Distribuição das metodologias de pesquisa').classes('text-xs text-slate-500 mb-2')
 
                                     if col_metodo:
                                         cont_met = Counter()
@@ -802,7 +800,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     # 4. TOP 5 PROGRAMAS / RESIDÊNCIAS (ESPAÇO PRÓPRIO)
                                     # ---------------------------------------------------------
                                     with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                        ui.label('Top 5 Programas / Residências').classes('text-sm font-bold text-slate-800')
+                                        ui.label('Top 5 Programas de Residências').classes('text-sm font-bold text-slate-800')
                                         ui.label('Programas com maior volume de produções no acervo').classes('text-xs text-slate-500 mb-3')
                                         if col_programa:
                                             s_prog = df_m[col_programa].dropna().astype(str).str.strip()
@@ -821,7 +819,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     # 5. NUVEM DE CONHECIMENTO (ESPAÇO PRÓPRIO - FORMATO DE NUVEM)
                                     # ---------------------------------------------------------
                                     with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                        ui.label('Nuvem de Conhecimento (Temas Mais Frequentes)').classes('text-sm font-bold text-slate-800')
+                                        ui.label('Nuvem de Conhecimento').classes('text-sm font-bold text-slate-800')
                                         ui.label('Tamanho proporcional à frequência das palavras-chave no acervo').classes('text-xs text-slate-500 mb-2')
 
                                         termos_cont = Counter()
