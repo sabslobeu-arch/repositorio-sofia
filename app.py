@@ -1071,13 +1071,13 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                     # ÁREA RESTRITA DA GESTÃO (PROTEGIDA POR SENHA)
                                     # ---------------------------------------------------------
                                     ui.separator().classes('my-2')
-                                        with ui.card().classes('w-full p-4 bg-slate-100 border border-slate-300 rounded-xl shadow-none'):
-                                            with ui.row().classes('w-full items-center justify-between flex-wrap gap-3'):
-                                                with ui.row().classes('items-center gap-2'):
-                                                    ui.icon('lock', size='sm').classes('text-slate-700')
-                                                    with ui.column().classes('gap-0'):
-                                                        ui.label('Painel Estratégico da Gestão').classes('text-sm font-bold text-slate-800')
-                                                        ui.label('Acesso restrito à coordenação: ranking por programas e pesquisadores').classes('text-xs text-slate-600')
+                                    with ui.card().classes('w-full p-4 bg-slate-100 border border-slate-300 rounded-xl shadow-none'):
+                                        with ui.row().classes('w-full items-center justify-between flex-wrap gap-3'):
+                                            with ui.row().classes('items-center gap-2'):
+                                                ui.icon('lock', size='sm').classes('text-slate-700')
+                                                with ui.column().classes('gap-0'):
+                                                    ui.label('Painel Estratégico da Gestão').classes('text-sm font-bold text-slate-800')
+                                                    ui.label('Acesso restrito à coordenação: ranking por programas e pesquisadores').classes('text-xs text-slate-600')
 
                                                 linha_login = ui.row().classes('items-center gap-2')
                                                 with linha_login:
