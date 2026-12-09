@@ -1079,316 +1079,312 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                     ui.label('Painel Estratégico da Gestão').classes('text-sm font-bold text-slate-800')
                                                     ui.label('Acesso restrito à coordenação: ranking por programas e pesquisadores').classes('text-xs text-slate-600')
 
-                                                linha_login = ui.row().classes('items-center gap-2')
-                                                with linha_login:
-                                                    senha_input = ui.input(placeholder='Senha da gestão', password=True, password_toggle_button=True).props('dense outlined bg-color="white"').classes('w-44')
-
-                                            area_restrita = ui.column().classes('w-full gap-4 mt-4')
-                                            area_restrita.visible = False
-
-                                            def desbloquear_gestao():
-                                                if senha_input.value == SENHA_GESTAO:
-                                                    area_restrita.visible = True
-                                                    linha_login.visible = False
-                                                    ui.notify('Painel da Gestão desbloqueado.', color='positive')
-                                                else:
-                                                    ui.notify('Senha incorreta.', color='negative')
-
+                                            linha_login = ui.row().classes('items-center gap-2')
                                             with linha_login:
-                                                ui.button('Desbloquear', icon='key', on_click=desbloquear_gestao).props('unelevated no-caps color="teal-9" text-color="white"').classes('!bg-teal-800 !text-white font-semibold px-3')
+                                                senha_input = ui.input(placeholder='Senha da gestão', password=True, password_toggle_button=True).props('dense outlined bg-color="white"').classes('w-44')
 
-                                            with area_restrita:
-                                                opcoes_pdf = {
-                                                    'agregados': 'Todos Agregados (Para Pesquisa — Sem Ranking)',
-                                                    'all': 'Relatório Completo (Gestão Interna — Com Ranking)',
-                                                    'resumo': 'Resumo e Revistas',
-                                                    'tipo_doc': 'Tipo de documento',
-                                                    'metodo': 'Mapa metodológico',
-                                                    'programas': 'Top 5 programas',
-                                                    'nuvem': 'Nuvem de palavras',
-                                                    'assistencial': 'Atuação assistencial',
-                                                    'pesquisadores': 'Ranking de Pesquisadores (Restrito Gestão)',
-                                                }
+                                        area_restrita = ui.column().classes('w-full gap-4 mt-4')
+                                        area_restrita.visible = False
 
-                                                with ui.card().classes('w-full bg-slate-50 border border-slate-200 p-3 mb-2 shadow-none'):
-                                                    ui.label('Exportação Oficial em PDF (Art. 22 e Anexo I — Política RCSF)').classes(
-                                                        'text-xs font-bold text-teal-900 uppercase tracking-wide'
-                                                    )
-                                                    with ui.row().classes('w-full items-center gap-3 flex-wrap mt-2'):
-                                                        selecao_pdf = ui.select(
-                                                            options=opcoes_pdf,
-                                                            multiple=True,
-                                                            value=['agregados'],
-                                                            label='Recorte do Relatório (Princípio da Necessidade)',
-                                                        ).props('outlined dense').classes('min-w-[260px] flex-1 bg-white')
+                                        def desbloquear_gestao():
+                                            if senha_input.value == SENHA_GESTAO:
+                                                area_restrita.visible = True
+                                                linha_login.visible = False
+                                                ui.notify('Painel da Gestão desbloqueado.', color='positive')
+                                            else:
+                                                ui.notify('Senha incorreta.', color='negative')
 
-                                                        campo_finalidade = ui.input(
-                                                            label='Solicitante / Finalidade declarada (opcional)',
-                                                            placeholder='Ex.: Maria Silva (TCR) — Levantamento bibliométrico',
-                                                        ).props('outlined dense clearable').classes('min-w-[260px] flex-1 bg-white')
+                                        with linha_login:
+                                            ui.button('Desbloquear', icon='key', on_click=desbloquear_gestao).props('unelevated no-caps color="teal-9" text-color="white"').classes('!bg-teal-800 !text-white font-semibold px-3')
 
-                                                        def exportar_relatorio_pdf():
-                                                            valores = set(selecao_pdf.value or [])
-                                                            if not valores:
-                                                                ui.notify('Selecione ao menos uma seção para exportar.', type='warning')
-                                                                return
-                                                            pdf_bytes = gerar_pdf_gestao(
-                                                                df_m,
-                                                                col_tipo_doc,
-                                                                col_programa,
-                                                                col_metodo,
-                                                                col_palavras,
-                                                                col_titulo,
-                                                                col_orientador,
-                                                                selecao=valores,
-                                                                finalidade_texto=campo_finalidade.value or '',
-                                                            )
-                                                            sufixo = 'gestao' if ('all' in valores or 'pesquisadores' in valores) else 'dados_agregados'
-                                                            ui.download(pdf_bytes, filename=f'relatorio_rcsf_{sufixo}.pdf')
-                                                            ui.notify('PDF gerado com sucesso.', type='positive')
+                                        with area_restrita:
+                                            opcoes_pdf = {
+                                                'agregados': 'Todos Agregados (Para Pesquisa — Sem Ranking)',
+                                                'all': 'Relatório Completo (Gestão Interna — Com Ranking)',
+                                                'resumo': 'Resumo e Revistas',
+                                                'tipo_doc': 'Tipo de documento',
+                                                'metodo': 'Mapa metodológico',
+                                                'programas': 'Top 5 programas',
+                                                'nuvem': 'Nuvem de palavras',
+                                                'assistencial': 'Atuação assistencial',
+                                                'pesquisadores': 'Ranking de Pesquisadores (Restrito Gestão)',
+                                            }
 
-                                                        ui.button(
-                                                            'Exportar PDF',
-                                                            icon='picture_as_pdf',
-                                                            on_click=exportar_relatorio_pdf,
-                                                        ).props('unelevated color="teal-9"')
+                                            with ui.card().classes('w-full bg-slate-50 border border-slate-200 p-3 mb-2 shadow-none'):
+                                                ui.label('Exportação Oficial em PDF (Art. 22 e Anexo I — Política RCSF)').classes(
+                                                    'text-xs font-bold text-teal-900 uppercase tracking-wide'
+                                                )
+                                                with ui.row().classes('w-full items-center gap-3 flex-wrap mt-2'):
+                                                    selecao_pdf = ui.select(
+                                                        options=opcoes_pdf,
+                                                        multiple=True,
+                                                        value=['agregados'],
+                                                        label='Recorte do Relatório (Princípio da Necessidade)',
+                                                    ).props('outlined dense').classes('min-w-[260px] flex-1 bg-white')
 
-                                                # 3. MAPA METODOLÓGICO (BARRAS HORIZONTAIS - SEM CORTES)
-                                                with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                                    ui.label('Mapa Metodológico').classes('text-sm font-bold text-slate-800')
-                                                    ui.label('Distribuição das metodologias de pesquisa').classes('text-xs text-slate-500 mb-2')
+                                                    campo_finalidade = ui.input(
+                                                        label='Solicitante / Finalidade declarada (opcional)',
+                                                        placeholder='Ex.: Maria Silva (TCR) — Levantamento bibliométrico',
+                                                    ).props('outlined dense clearable').classes('min-w-[260px] flex-1 bg-white')
 
-                                                    if col_metodo:
-                                                        cont_met = Counter()
-                                                        for val in df_m[col_metodo].dropna():
-                                                            cat = classificar_tipo_pesquisa(val)
-                                                            if cat != 'Não informado':
-                                                                cont_met[cat] += 1
+                                                    def exportar_relatorio_pdf():
+                                                        valores = set(selecao_pdf.value or [])
+                                                        if not valores:
+                                                            ui.notify('Selecione ao menos uma seção para exportar.', type='warning')
+                                                            return
+                                                        pdf_bytes = gerar_pdf_gestao(
+                                                            df_m,
+                                                            col_tipo_doc,
+                                                            col_programa,
+                                                            col_metodo,
+                                                            col_palavras,
+                                                            col_titulo,
+                                                            col_orientador,
+                                                            selecao=valores,
+                                                            finalidade_texto=campo_finalidade.value or '',
+                                                        )
+                                                        sufixo = 'gestao' if ('all' in valores or 'pesquisadores' in valores) else 'dados_agregados'
+                                                        ui.download(pdf_bytes, filename=f'relatorio_rcsf_{sufixo}.pdf')
+                                                        ui.notify('PDF gerado com sucesso.', type='positive')
 
-                                                        if cont_met:
-                                                            total_met = sum(cont_met.values()) or 1
-                                                            top_met = cont_met.most_common(7)
-                                                            top_met_plot = list(reversed(top_met))
+                                                    ui.button(
+                                                        'Exportar PDF',
+                                                        icon='picture_as_pdf',
+                                                        on_click=exportar_relatorio_pdf,
+                                                    ).props('unelevated color="teal-9"')
 
-                                                            categorias_y = [nome for nome, _ in top_met_plot]
-                                                            valores_x = [
-                                                                {
-                                                                    'value': int(qtd),
-                                                                    'perc': round((qtd / total_met) * 100, 1)
+                                            # 3. MAPA METODOLÓGICO (BARRAS HORIZONTAIS - SEM CORTES)
+                                            with ui.card().classes('w-full p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                                ui.label('Mapa Metodológico').classes('text-sm font-bold text-slate-800')
+                                                ui.label('Distribuição das metodologias de pesquisa').classes('text-xs text-slate-500 mb-2')
+
+                                                if col_metodo:
+                                                    cont_met = Counter()
+                                                    for val in df_m[col_metodo].dropna():
+                                                        cat = classificar_tipo_pesquisa(val)
+                                                        if cat != 'Não informado':
+                                                            cont_met[cat] += 1
+
+                                                    if cont_met:
+                                                        total_met = sum(cont_met.values()) or 1
+                                                        top_met = cont_met.most_common(7)
+                                                        top_met_plot = list(reversed(top_met))
+
+                                                        categorias_y = [nome for nome, _ in top_met_plot]
+                                                        valores_x = [
+                                                            {
+                                                                'value': int(qtd),
+                                                                'perc': round((qtd / total_met) * 100, 1)
+                                                            }
+                                                            for _, qtd in top_met_plot
+                                                        ]
+
+                                                        ui.echart({
+                                                            'tooltip': {
+                                                                'trigger': 'axis',
+                                                                'axisPointer': {'type': 'shadow'},
+                                                                'formatter': '{b}: {c} ({data.perc}%)'
+                                                            },
+                                                            'grid': {
+                                                                'left': '4%',
+                                                                'right': '10%',
+                                                                'top': '4%',
+                                                                'bottom': '4%',
+                                                                'containLabel': True
+                                                            },
+                                                            'xAxis': {
+                                                                'type': 'value',
+                                                                'splitLine': {'lineStyle': {'color': '#e2e8f0'}}
+                                                            },
+                                                            'yAxis': {
+                                                                'type': 'category',
+                                                                'data': categorias_y,
+                                                                'axisLabel': {
+                                                                    'color': '#334155',
+                                                                    'fontSize': 11
                                                                 }
-                                                                for _, qtd in top_met_plot
-                                                            ]
-
-                                                            ui.echart({
-                                                                'tooltip': {
-                                                                    'trigger': 'axis',
-                                                                    'axisPointer': {'type': 'shadow'},
-                                                                    'formatter': '{b}: {c} ({data.perc}%)'
+                                                            },
+                                                            'series': [{
+                                                                'type': 'bar',
+                                                                'barWidth': '58%',
+                                                                'itemStyle': {
+                                                                    'color': '#0f766e',
+                                                                    'borderRadius': [0, 6, 6, 0]
                                                                 },
-                                                                'grid': {
-                                                                    'left': '4%',
-                                                                    'right': '10%',
-                                                                    'top': '4%',
-                                                                    'bottom': '4%',
-                                                                    'containLabel': True
+                                                                'label': {
+                                                                    'show': True,
+                                                                    'position': 'right',
+                                                                    'formatter': '{c}',
+                                                                    'color': '#0f172a',
+                                                                    'fontSize': 11,
+                                                                    'fontWeight': 'bold'
                                                                 },
-                                                                'xAxis': {
-                                                                    'type': 'value',
-                                                                    'splitLine': {'lineStyle': {'color': '#e2e8f0'}}
-                                                                },
-                                                                'yAxis': {
-                                                                    'type': 'category',
-                                                                    'data': categorias_y,
-                                                                    'axisLabel': {
-                                                                        'color': '#334155',
-                                                                        'fontSize': 11
-                                                                    }
-                                                                },
-                                                                'series': [{
-                                                                    'type': 'bar',
-                                                                    'barWidth': '58%',
-                                                                    'itemStyle': {
-                                                                        'color': '#0f766e',
-                                                                        'borderRadius': [0, 6, 6, 0]
-                                                                    },
-                                                                    'label': {
-                                                                        'show': True,
-                                                                        'position': 'right',
-                                                                        'formatter': '{c}',
-                                                                        'color': '#0f172a',
-                                                                        'fontSize': 11,
-                                                                        'fontWeight': 'bold'
-                                                                    },
-                                                                    'data': valores_x
-                                                                }]
-                                                            }).classes('w-full h-60')
-                                                        else:
-                                                            ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
+                                                                'data': valores_x
+                                                            }]
+                                                        }).classes('w-full h-60')
                                                     else:
-                                                        ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
+                                                        ui.label('Nenhuma metodologia informada.').classes('text-xs text-slate-500')
+                                                else:
+                                                    ui.label('Coluna Tipo de pesquisa não encontrada.').classes('text-xs text-slate-500')
 
-                                                with ui.row().classes('w-full gap-4 flex-wrap'):
-                                                    # 6. Produção por Programa da Pós
-                                                    # Atuação Assistencial (Área Restrita - Gestão)
-                                                    with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                                        ui.label('Atuação Assistencial (Linhas de Cuidado)').classes('text-sm font-bold text-slate-800')
-                                                        ui.label('Setores identificados nos temas e títulos dos estudos').classes('text-xs text-slate-500 mb-3')
+                                            with ui.row().classes('w-full gap-4 flex-wrap'):
+                                                # Atuação Assistencial (Área Restrita - Gestão)
+                                                with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                                    ui.label('Atuação Assistencial (Linhas de Cuidado)').classes('text-sm font-bold text-slate-800')
+                                                    ui.label('Setores identificados nos temas e títulos dos estudos').classes('text-xs text-slate-500 mb-3')
 
-                                                        mapa_setores = {
-                                                            'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
-                                                            'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
-                                                            'Aleitamento Materno / Banco de Leite': ['aleitamento', 'amamenta', 'leite humano', 'banco de leite', 'blh', 'lactac'],
-                                                            'Gestação de Alto Risco / Casa da Gestante': ['gestac', 'pre-natal', 'pré-natal', 'puerper', 'gestante', 'hipertens', 'pre-eclamps', 'pré-eclâmps', 'cgp'],
-                                                            'Gestão, Segurança e Qualidade Hospitalar': ['seguranca do paciente', 'segurança do paciente', 'gestao', 'gestão', 'indicador', 'protocolo', 'infecc', 'humanizac'],
-                                                        }
-                                                        contagem_setores = Counter()
-                                                        for _, linha in df_m.iterrows():
-                                                            txt_t = str(linha.get(col_titulo, '')).lower() if col_titulo else ''
-                                                            txt_p = str(linha.get(col_palavras, '')).lower() if col_palavras else ''
-                                                            texto_busca = f'{txt_t} {txt_p}'
-                                                            for setor, radicais in mapa_setores.items():
-                                                                if any(r in texto_busca for r in radicais):
-                                                                    contagem_setores[setor] += 1
+                                                    mapa_setores = {
+                                                        'Neonatologia / UTI Neonatal': ['neonat', 'utin', 'prematur', 'recem-nascido', 'recém-nascido', 'rn ', 'canguru', 'baixo peso'],
+                                                        'Centro Obstétrico / Parto e Nascimento': ['parto', 'obstetr', 'cesar', 'trabalho de parto', 'intraparto', 'episiotom', 'lacerac', 'doula'],
+                                                        'Aleitamento Materno / Banco de Leite': ['aleitamento', 'amamenta', 'leite humano', 'banco de leite', 'blh', 'lactac'],
+                                                        'Gestação de Alto Risco / Casa da Gestante': ['gestac', 'pre-natal', 'pré-natal', 'puerper', 'gestante', 'hipertens', 'pre-eclamps', 'pré-eclâmps', 'cgp'],
+                                                        'Gestão, Segurança e Qualidade Hospitalar': ['seguranca do paciente', 'segurança do paciente', 'gestao', 'gestão', 'indicador', 'protocolo', 'infecc', 'humanizac'],
+                                                    }
+                                                    contagem_setores = Counter()
+                                                    for _, linha in df_m.iterrows():
+                                                        txt_t = str(linha.get(col_titulo, '')).lower() if col_titulo else ''
+                                                        txt_p = str(linha.get(col_palavras, '')).lower() if col_palavras else ''
+                                                        texto_busca = f'{txt_t} {txt_p}'
+                                                        for setor, radicais in mapa_setores.items():
+                                                            if any(r in texto_busca for r in radicais):
+                                                                contagem_setores[setor] += 1
 
-                                                        if contagem_setores:
-                                                            max_setor = max(contagem_setores.values()) or 1
-                                                            for setor, qtd_s in contagem_setores.most_common():
-                                                                with ui.column().classes('w-full gap-1 mb-2'):
-                                                                    with ui.row().classes('w-full justify-between text-xs'):
-                                                                        ui.label(setor).classes('font-medium text-slate-700')
-                                                                        ui.label(f'{qtd_s} estudos').classes('font-semibold text-teal-900')
-                                                                    ui.linear_progress(value=qtd_s / max_setor, show_value=False).props('color="blue-grey-7" track-color="grey-3" rounded').classes('h-2')
-                                                        else:
-                                                            ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
+                                                    if contagem_setores:
+                                                        max_setor = max(contagem_setores.values()) or 1
+                                                        for setor, qtd_s in contagem_setores.most_common():
+                                                            with ui.column().classes('w-full gap-1 mb-2'):
+                                                                with ui.row().classes('w-full justify-between text-xs'):
+                                                                    ui.label(setor).classes('font-medium text-slate-700')
+                                                                    ui.label(f'{qtd_s} estudos').classes('font-semibold text-teal-900')
+                                                                ui.linear_progress(value=qtd_s / max_setor, show_value=False).props('color="blue-grey-7" track-color="grey-3" rounded').classes('h-2')
+                                                    else:
+                                                        ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
 
-                                                    # Fator de Impacto (Placar Simples com Explicação para Diretoria)
-                                                    with ui.card().classes('flex-1 min-w-[260px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
-                                                        ui.label('FATOR DE IMPACTO (REVISTAS)').classes('text-xs font-semibold tracking-wider text-slate-500')
+                                                # Fator de Impacto (Placar Simples com Explicação para Diretoria)
+                                                with ui.card().classes('flex-1 min-w-[260px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
+                                                    ui.label('FATOR DE IMPACTO (REVISTAS)').classes('text-xs font-semibold tracking-wider text-slate-500')
 
-                                                        col_revista = achar_col('revista', 'periodico', 'journal')
-                                                        if col_revista and total_obras > 0:
-                                                            s_rev = df_m[col_revista].dropna().astype(str).str.strip()
-                                                            s_rev = s_rev[(s_rev != '') & (s_rev.str.lower() != 'nan') & (s_rev != '-')]
+                                                    col_revista = achar_col('revista', 'periodico', 'journal')
+                                                    if col_revista and total_obras > 0:
+                                                        s_rev = df_m[col_revista].dropna().astype(str).str.strip()
+                                                        s_rev = s_rev[(s_rev != '') & (s_rev.str.lower() != 'nan') & (s_rev != '-')]
 
-                                                            qtd_rev = len(s_rev)
-                                                            perc_rev = round((qtd_rev / total_obras) * 100, 1)
+                                                        qtd_rev = len(s_rev)
+                                                        perc_rev = round((qtd_rev / total_obras) * 100, 1)
 
-                                                            ui.label(f'{perc_rev}%').classes('text-3xl font-bold text-teal-900 mt-1')
-                                                            ui.label(f'{qtd_rev} de {total_obras} produções em revistas').classes('text-xs font-semibold text-slate-700 mt-1')
-                                                            ui.label(
-                                                                'Proporção do acervo publicado em revistas científicas cadastradas na planilha.'
-                                                            ).classes('text-xs text-slate-500 mt-1 leading-snug')
-                                                        else:
-                                                            ui.label('0%').classes('text-3xl font-bold text-teal-900 mt-1')
-                                                            ui.label('Sem registros de revista na planilha').classes('text-xs font-semibold text-slate-700 mt-1')
-                                                            ui.label(
-                                                                'Proporção do acervo publicado em revistas científicas cadastradas na planilha.'
-                                                            ).classes('text-xs text-slate-500 mt-1 leading-snug')
+                                                        ui.label(f'{perc_rev}%').classes('text-3xl font-bold text-teal-900 mt-1')
+                                                        ui.label(f'{qtd_rev} de {total_obras} produções em revistas').classes('text-xs font-semibold text-slate-700 mt-1')
+                                                        ui.label(
+                                                            'Proporção do acervo publicado em revistas científicas cadastradas na planilha.'
+                                                        ).classes('text-xs text-slate-500 mt-1 leading-snug')
+                                                    else:
+                                                        ui.label('0%').classes('text-3xl font-bold text-teal-900 mt-1')
+                                                        ui.label('Sem registros de revista na planilha').classes('text-xs font-semibold text-slate-700 mt-1')
+                                                        ui.label(
+                                                            'Proporção do acervo publicado em revistas científicas cadastradas na planilha.'
+                                                        ).classes('text-xs text-slate-500 mt-1 leading-snug')
 
-                                                    # 7. Ranking de Orientadores / Pesquisadores (Área Restrita - Gestão)
-                                                    with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
-                                                        padrao_titulos = re.compile(
-                                                            r'\b('
-                                                            r'profa?\.?|professora?|'
-                                                            r'dra?\.?|doutora?|drª\.?|profª\.?|'
-                                                            r'me\.?|ma\.?|mestra?|mestre|'
-                                                            r'esp\.?|especialista|'
-                                                            r'enfa?\.?|enfermeira?|enfermeiro|'
-                                                            r'fisio\.?|fisioterapeuta|'
-                                                            r'med\.?|médica?|médico|medica?|medico|'
-                                                            r'nutri\.?|psic\.?|fono\.?|'
-                                                            r'orientadora?|coorientadora?|co-orientadora?|pesquisadora?'
-                                                            r')\b[\s\.:,-]*',
-                                                            flags=re.IGNORECASE
+                                                # 7. Ranking de Orientadores / Pesquisadores (Área Restrita - Gestão)
+                                                with ui.card().classes('flex-1 min-w-[280px] p-4 bg-white border border-slate-200 rounded-xl shadow-none'):
+                                                    padrao_titulos = re.compile(
+                                                        r'\b('
+                                                        r'profa?\.?|professora?|'
+                                                        r'dra?\.?|doutora?|drª\.?|profª\.?|'
+                                                        r'me\.?|ma\.?|mestra?|mestre|'
+                                                        r'esp\.?|especialista|'
+                                                        r'enfa?\.?|enfermeira?|enfermeiro|'
+                                                        r'fisio\.?|fisioterapeuta|'
+                                                        r'med\.?|médica?|médico|medica?|medico|'
+                                                        r'nutri\.?|psic\.?|fono\.?|'
+                                                        r'orientadora?|coorientadora?|co-orientadora?|pesquisadora?'
+                                                        r')\b[\s\.:,-]*',
+                                                        flags=re.IGNORECASE
+                                                    )
+
+                                                    def limpar_e_chavear_nome(texto_bruto: str):
+                                                        limpo = re.sub(r'\([^)]*\)', ' ', texto_bruto)
+                                                        for _ in range(3):
+                                                            limpo = padrao_titulos.sub(' ', limpo)
+                                                        limpo = re.sub(r'^[\s\.,;:-]+|[\s\.,;:-]+$', '', limpo)
+                                                        limpo = ' '.join(limpo.split())
+
+                                                        if len(limpo) <= 2 or limpo.lower() == 'nan':
+                                                            return None, None
+
+                                                        particulas = {'de', 'da', 'do', 'das', 'dos', 'e'}
+                                                        nome_exibicao = ' '.join(
+                                                            p.lower() if p.lower() in particulas else p.capitalize()
+                                                            for p in limpo.split()
                                                         )
 
-                                                        def limpar_e_chavear_nome(texto_bruto: str):
-                                                            limpo = re.sub(r'\([^)]*\)', ' ', texto_bruto)
-                                                            for _ in range(3):
-                                                                limpo = padrao_titulos.sub(' ', limpo)
-                                                            limpo = re.sub(r'^[\s\.,;:-]+|[\s\.,;:-]+$', '', limpo)
-                                                            limpo = ' '.join(limpo.split())
+                                                        chave = (
+                                                            nome_exibicao.lower()
+                                                            .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                                                            .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                                                            .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                                                            .replace('ú', 'u').replace('ç', 'c')
+                                                        )
+                                                        return chave, nome_exibicao
 
-                                                            if len(limpo) <= 2 or limpo.lower() == 'nan':
-                                                                return None, None
+                                                    ui.label('Ranking de Pesquisadores / Orientadores').classes('text-sm font-bold text-slate-800 mb-2')
 
-                                                            particulas = {'de', 'da', 'do', 'das', 'dos', 'e'}
-                                                            nome_exibicao = ' '.join(
-                                                                p.lower() if p.lower() in particulas else p.capitalize()
-                                                                for p in limpo.split()
-                                                            )
+                                                    def normalizar_chave_pessoa(nome_exibicao: str) -> str:
+                                                        sem_acento = (
+                                                            nome_exibicao.lower()
+                                                            .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
+                                                            .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
+                                                            .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
+                                                            .replace('ú', 'u').replace('ç', 'c')
+                                                        )
+                                                        return ' '.join(sem_acento.split())
 
-                                                            chave = (
-                                                                nome_exibicao.lower()
-                                                                .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
-                                                                .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
-                                                                .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
-                                                                .replace('ú', 'u').replace('ç', 'c')
-                                                            )
-                                                            return chave, nome_exibicao
+                                                    candidatos_por_linha = []
+                                                    if col_orientador:
+                                                        for cel in df_m[col_orientador].dropna():
+                                                            vistos_na_linha = set()
+                                                            for parte in re.split(r'[;,/|\n]+|\s+e\s+', str(cel)):
+                                                                _, exibicao = limpar_e_chavear_nome(parte)
+                                                                if not exibicao:
+                                                                    continue
+                                                                tokens = exibicao.split()
+                                                                if len(tokens) < 2:
+                                                                    continue
+                                                                chave_raw = normalizar_chave_pessoa(exibicao)
+                                                                if chave_raw not in vistos_na_linha:
+                                                                    vistos_na_linha.add(chave_raw)
+                                                                    candidatos_por_linha.append((chave_raw, exibicao))
 
-                                                        ui.label('Ranking de Pesquisadores / Orientadores').classes('text-sm font-bold text-slate-800 mb-2')
+                                                    chaves_unicas = sorted({c for c, _ in candidatos_por_linha}, key=len)
+                                                    mapa_equivalencia = {}
+                                                    for c in chaves_unicas:
+                                                        base_existente = None
+                                                        for anterior in chaves_unicas:
+                                                            if anterior == c:
+                                                                break
+                                                            if c.startswith(anterior + ' '):
+                                                                base_existente = anterior
+                                                                break
+                                                        mapa_equivalencia[c] = base_existente or c
 
-                                                        def normalizar_chave_pessoa(nome_exibicao: str) -> str:
-                                                            sem_acento = (
-                                                                nome_exibicao.lower()
-                                                                .replace('á', 'a').replace('à', 'a').replace('ã', 'a').replace('â', 'a')
-                                                                .replace('é', 'e').replace('ê', 'e').replace('í', 'i')
-                                                                .replace('ó', 'o').replace('ô', 'o').replace('õ', 'o')
-                                                                .replace('ú', 'u').replace('ç', 'c')
-                                                            )
-                                                            return ' '.join(sem_acento.split())
+                                                    cont_orient = Counter()
+                                                    nomes_orient_display = {}
+                                                    for chave_raw, exibicao in candidatos_por_linha:
+                                                        chave_final = mapa_equivalencia.get(chave_raw, chave_raw)
+                                                        cont_orient[chave_final] += 1
+                                                        if chave_final not in nomes_orient_display or len(exibicao) > len(nomes_orient_display[chave_final]):
+                                                            nomes_orient_display[chave_final] = exibicao
 
-                                                        candidatos_por_linha = []
-                                                        if col_orientador:
-                                                            for cel in df_m[col_orientador].dropna():
-                                                                vistos_na_linha = set()
-                                                                for parte in re.split(r'[;,/|\n]+|\s+e\s+', str(cel)):
-                                                                    _, exibicao = limpar_e_chavear_nome(parte)
-                                                                    if not exibicao:
-                                                                        continue
-                                                                    tokens = exibicao.split()
-                                                                    # Exige pelo menos nome e sobrenome para evitar sobras como "Silva"
-                                                                    if len(tokens) < 2:
-                                                                        continue
-                                                                    chave_raw = normalizar_chave_pessoa(exibicao)
-                                                                    if chave_raw not in vistos_na_linha:
-                                                                        vistos_na_linha.add(chave_raw)
-                                                                        candidatos_por_linha.append((chave_raw, exibicao))
-
-                                                        # Agrupa nomes onde um é prefixo do outro (ex: "danubia mariane barbosa jardim" e "... de carvalho")
-                                                        chaves_unicas = sorted({c for c, _ in candidatos_por_linha}, key=len)
-                                                        mapa_equivalencia = {}
-                                                        for c in chaves_unicas:
-                                                            # Procura se já existe uma chave menor que seja início exato deste nome
-                                                            base_existente = None
-                                                            for anterior in chaves_unicas:
-                                                                if anterior == c:
-                                                                    break
-                                                                if c.startswith(anterior + ' '):
-                                                                    base_existente = anterior
-                                                                    break
-                                                            mapa_equivalencia[c] = base_existente or c
-
-                                                        cont_orient = Counter()
-                                                        nomes_orient_display = {}
-                                                        for chave_raw, exibicao in candidatos_por_linha:
-                                                            chave_final = mapa_equivalencia.get(chave_raw, chave_raw)
-                                                            cont_orient[chave_final] += 1
-                                                            if chave_final not in nomes_orient_display or len(exibicao) > len(nomes_orient_display[chave_final]):
-                                                                nomes_orient_display[chave_final] = exibicao
-
-                                                        if cont_orient:
-                                                            for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(10), start=1):
-                                                                perc_o = round((qtd_o / total_obras) * 100, 1)
-                                                                nome_final = nomes_orient_display[chave_o]
-                                                                with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
-                                                                    ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
-                                                                    ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
-                                                        else:
-                                                            ui.label('Sem dados de pesquisadores/orientadores.').classes('text-xs text-slate-500')
-                                    except Exception as e:
-                                        ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
+                                                    if cont_orient:
+                                                        for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(10), start=1):
+                                                            perc_o = round((qtd_o / total_obras) * 100, 1)
+                                                            nome_final = nomes_orient_display[chave_o]
+                                                            with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
+                                                                ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
+                                                                ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
+                                                    else:
+                                                        ui.label('Sem dados de pesquisadores/orientadores.').classes('text-xs text-slate-500')
+                                except Exception as e:
+                                    ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
 
                         dialog_metricas.open()
 
