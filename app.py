@@ -1382,15 +1382,15 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                                     with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
                                                                         ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
                                                                         ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
-                                                        else:
-                                                            ui.label('Sem dados de pesquisadores/orientadores.').classes('text-xs text-slate-500')
-                                        except Exception as e:
-                                            ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
+                                                            else:
+                                                                ui.label('Sem dados de pesquisadores/orientadores.').classes('text-xs text-slate-500')
+                                            except Exception as e:
+                                                ui.label(f'Erro ao carregar métricas: {e}').classes('text-xs text-red-600')
 
-                                        dialog_metricas.open()
+                                            dialog_metricas.open()
 
-                                    with ui.row().classes('w-full justify-end mt-2'):
-                                        ui.button('Fechar', on_click=dialog_metricas.close).props('unelevated no-caps color="teal-9" text-color="white"').classes('!bg-teal-800 !text-white font-semibold px-5')
+                                        with ui.row().classes('w-full justify-end mt-2'):
+                                            ui.button('Fechar', on_click=dialog_metricas.close).props('unelevated no-caps color="teal-9" text-color="white"').classes('!bg-teal-800 !text-white font-semibold px-5')
     
                 # =========================================================
                 # CARROSSEL DE DESTAQUES (4 SLIDES - PALETA CONFORTÁVEL)
