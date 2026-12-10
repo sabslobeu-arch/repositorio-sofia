@@ -1261,6 +1261,7 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                         ui.label('Nenhum setor identificado automaticamente.').classes('text-xs text-slate-500')
 
                                                 # Fator de Impacto (Placar Simples com Explicação para Diretoria)
+                                                # Fator de Impacto (Placar Simples com Explicação para Diretoria)
                                                 with ui.card().classes('flex-1 min-w-[260px] p-4 bg-white border border-slate-200 border-l-4 border-l-teal-800 rounded-xl shadow-none'):
                                                     ui.label('FATOR DE IMPACTO (REVISTAS)').classes('text-xs font-semibold tracking-wider text-slate-500')
 
