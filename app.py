@@ -1376,12 +1376,12 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
                                                                     nomes_orient_display[chave_final] = exibicao
                 
                                                             if cont_orient:
-                                                            for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(10), start=1):
-                                                                perc_o = round((qtd_o / total_obras) * 100, 1)
-                                                                nome_final = nomes_orient_display[chave_o]
-                                                                with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
-                                                                    ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
-                                                                    ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
+                                                                for pos, (chave_o, qtd_o) in enumerate(cont_orient.most_common(10), start=1):
+                                                                    perc_o = round((qtd_o / total_obras) * 100, 1)
+                                                                    nome_final = nomes_orient_display[chave_o]
+                                                                    with ui.row().classes('w-full justify-between items-center py-1 border-b border-slate-100 text-xs'):
+                                                                        ui.label(f'{pos}. {nome_final}').classes('text-slate-700 font-medium')
+                                                                        ui.label(f'{qtd_o} ({perc_o}%)').classes('px-2 py-0.5 bg-slate-100 text-teal-900 rounded font-semibold')
                                                         else:
                                                             ui.label('Sem dados de pesquisadores/orientadores.').classes('text-xs text-slate-500')
                                         except Exception as e:
