@@ -82,11 +82,130 @@ def exportar_resultados():
     csv_texto = df_limpo.to_csv(index=False, sep=';', encoding='utf-8-sig')
     ui.download(csv_texto.encode('utf-8-sig'), 'Relatorio_Pesquisa_SofiaFeldman.csv')
     
-# 1. SUBSTITUI O AZUL PADRÃO PELO VERDE-ESCURO INSTITUCIONAL
-ui.colors(primary='#047857', secondary='#064e3b', accent='#10b981')
+# 1. IDENTIDADE VISUAL OFICIAL - HOSPITAL SOFIA FELDMAN
+ui.colors(primary='#04AB64', secondary='#33BC83', accent='#04AB64')
+ui.query('body').style('background-color: #FFFFFF; color: #555555; font-family: "Roboto", sans-serif;')
 
-# Configuração global de fundo (tom claro esverdeado suave)
-ui.query('body').style('background-color: #f0fdf4;')
+ui.add_head_html('''
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+<style>
+  /* TEXTO CORRIDO E DESTAQUES (Roboto 400 / 700, 14-15px, #555555 e #7A7A7A) */
+  body, .q-page, p, span, div {
+    font-family: 'Roboto', sans-serif;
+  }
+  .text-sm, .text-base {
+    font-size: 14.5px !important;
+  }
+  .font-bold, .font-semibold, b, strong {
+    font-weight: 700 !important;
+  }
+  .text-slate-700, .text-slate-800 {
+    color: #555555 !important;
+  }
+  .text-slate-500, .text-slate-600 {
+    color: #7A7A7A !important;
+  }
+
+  /* TÍTULOS EM OPEN SANS 700 + MAIÚSCULAS + TAMANHOS OFICIAIS */
+  .text-2xl, .text-3xl {
+    font-family: 'Open Sans', sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 28px !important;
+    line-height: 1.25 !important;
+  }
+  @media (max-width: 640px) {
+    .text-2xl, .text-3xl {
+      font-size: 20px !important;
+    }
+  }
+  .text-xl, .text-lg {
+    font-family: 'Open Sans', sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 19px !important;
+  }
+  /* Rótulos de ícones e abas (13px) */
+  .q-tab__label, .text-xs.uppercase, .tracking-wider, .tracking-widest {
+    font-family: 'Open Sans', sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 13px !important;
+  }
+
+  /* FUNDOS NEUTROS (#FFFFFF padrão e #F6F6F6 seções alternadas) */
+  .bg-slate-50, .bg-slate-100, .bg-slate-50\\/40, .bg-slate-50\\/30, .bg-slate-50\\/50,
+  .bg-emerald-50, .bg-emerald-50\\/60, .bg-emerald-50\\/70 {
+    background-color: #F6F6F6 !important;
+  }
+
+  /* VERDE SOFIA (#04AB64) E HOVER VERDE CLARO (#33BC83) */
+  .bg-emerald-900, .bg-emerald-800, .bg-emerald-700,
+  .bg-teal-950, .bg-teal-900, .bg-teal-800,
+  .\\!bg-teal-800, .\\!bg-emerald-700 {
+    background-color: #04AB64 !important;
+    color: #FFFFFF !important;
+  }
+  /* Degradês do carrossel e faixas convertidos para a paleta Verde Sofia */
+  .bg-gradient-to-r {
+    background-image: linear-gradient(to right, #04AB64, #33BC83) !important;
+  }
+
+  /* Títulos, links e ícones em Verde Sofia */
+  .text-emerald-950, .text-emerald-900, .text-emerald-800, .text-emerald-700, .text-emerald-600,
+  .text-teal-950, .text-teal-900, .text-teal-800,
+  .text-emerald-400 {
+    color: #04AB64 !important;
+  }
+  a:hover {
+    color: #33BC83 !important;
+  }
+
+  /* Bordas suaves alinhadas ao neutro / verde claro */
+  .border-emerald-100, .border-emerald-200 {
+    border-color: #E5E5E5 !important;
+  }
+  .border-l-teal-800, .border-l-teal-600 {
+    border-left-color: #04AB64 !important;
+  }
+
+  /* BOTÕES OFICIAIS: Pílula (raio 20px), fundo #04AB64, texto #FFFFFF, hover #33BC83 */
+  .q-btn:not(.q-btn--flat):not(.q-btn--round) {
+    background-color: #04AB64 !important;
+    color: #FFFFFF !important;
+    border-radius: 20px !important;
+    font-family: 'Open Sans', sans-serif !important;
+    font-weight: 700 !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+    border: none !important;
+  }
+  .q-btn:not(.q-btn--flat):not(.q-btn--round):hover {
+    background-color: #33BC83 !important;
+  }
+  .q-btn:not(.q-btn--flat):not(.q-btn--round) .q-icon,
+  .q-btn:not(.q-btn--flat):not(.q-btn--round) span {
+    color: #FFFFFF !important;
+  }
+  /* Botões dentro do carrossel (sobre fundo verde) ficam brancos com texto Verde Sofia para contraste */
+  .q-carousel .q-btn {
+    background-color: #FFFFFF !important;
+    color: #04AB64 !important;
+    border-radius: 20px !important;
+  }
+  .q-carousel .q-btn .q-icon,
+  .q-carousel .q-btn span {
+    color: #04AB64 !important;
+  }
+  .q-carousel .q-btn:hover {
+    background-color: #F6F6F6 !important;
+  }
+</style>
+''')
 
 # --- CABEÇALHO UTILITÁRIO ---
 with ui.row().classes('w-full items-center justify-between bg-emerald-900 px-8 py-2 shadow-sm'):
