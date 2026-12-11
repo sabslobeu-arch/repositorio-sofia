@@ -86,14 +86,14 @@ def exportar_resultados():
 ui.colors(primary='#04AB64', secondary='#33BC83', accent='#04AB64')
 ui.query('body').style('background-color: #FFFFFF; color: #555555; font-family: "Roboto", sans-serif;')
 
-ui.add_head_html('''
+ui.add_head_html(r'''
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 
 <style>
-  /* PROTEÇÃO TOTAL DOS ÍCONES (evita aparecer palavras em inglês como search, school, close) */
+  /* PROTEÇÃO TOTAL DOS ÍCONES (evita aparecer palavras em inglês) */
   .material-icons, i.q-icon {
     font-family: 'Material Icons' !important;
     text-transform: none !important;
@@ -122,7 +122,7 @@ ui.add_head_html('''
     color: #7A7A7A !important;
   }
 
-  /* TÍTULOS EM OPEN SANS 700 + MAIÚSCULAS (aplicado apenas em textos, nunca em inputs ou ícones) */
+  /* TÍTULOS EM OPEN SANS 700 + MAIÚSCULAS */
   div.text-2xl:not(.q-field), div.text-3xl:not(.q-field) {
     font-family: 'Open Sans', sans-serif !important;
     font-weight: 700 !important;
@@ -142,7 +142,6 @@ ui.add_head_html('''
     font-size: 18px !important;
     line-height: 1.3 !important;
   }
-  /* Rótulos de abas e etiquetas superiores (13px) */
   .q-tab__label, div.tracking-wider, div.tracking-widest {
     font-family: 'Open Sans', sans-serif !important;
     font-weight: 700 !important;
@@ -150,17 +149,19 @@ ui.add_head_html('''
     font-size: 13px !important;
   }
 
-  /* FUNDOS NEUTROS (#FFFFFF padrão e #F6F6F6 seções alternadas) */
-  .bg-slate-50, .bg-slate-100, .bg-slate-50\\/40, .bg-slate-50\\/30, .bg-slate-50\\/50,
-  .bg-emerald-50, .bg-emerald-50\\/60, .bg-emerald-50\\/70, .bg-sky-50 {
+  /* FUNDOS NEUTROS (#F6F6F6) - nunca aplicados em cima de botões */
+  .bg-slate-50:not(.q-btn), .bg-slate-100:not(.q-btn),
+  .bg-slate-50\/40, .bg-slate-50\/30, .bg-slate-50\/50,
+  .bg-emerald-50:not(.q-btn), .bg-emerald-50\/60, .bg-emerald-50\/70,
+  .bg-sky-50:not(.q-btn) {
     background-color: #F6F6F6 !important;
   }
 
   /* CARDS: Borda neutra e destaque Verde Claro no hover */
-  .q-card:not(.bg-teal-900):not(.bg-slate-900\\/95) {
+  .q-card:not(.bg-teal-900):not(.bg-slate-900\/95) {
     border-color: #E5E5E5 !important;
   }
-  .q-card.hover\\:shadow-md:hover {
+  .q-card.hover\:shadow-md:hover {
     border-color: #33BC83 !important;
   }
   .bg-emerald-100 {
@@ -177,7 +178,7 @@ ui.add_head_html('''
   /* VERDE SOFIA (#04AB64) E DEGRADÊ VERDE CLARO (#33BC83) */
   .bg-emerald-900, .bg-emerald-800, .bg-emerald-700,
   .bg-teal-950, .bg-teal-900, .bg-teal-800,
-  .\\!bg-teal-800, .\\!bg-emerald-700 {
+  .\!bg-teal-800, .\!bg-emerald-700 {
     background-color: #04AB64 !important;
     color: #FFFFFF !important;
   }
@@ -185,63 +186,91 @@ ui.add_head_html('''
     background-image: linear-gradient(to right, #04AB64, #33BC83) !important;
   }
 
-  /* Textos, títulos e ícones em Verde Sofia */
+  /* Textos, títulos e ícones em Verde Sofia bem legível */
   .text-emerald-950, .text-emerald-900, .text-emerald-800, .text-emerald-700, .text-emerald-600,
-  .text-teal-950, .text-teal-900, .text-teal-800, .text-emerald-400 {
+  .text-teal-950, .text-teal-900, .text-teal-800, .text-emerald-400, .text-sky-700 {
     color: #04AB64 !important;
-  }
-  .text-sky-700 {
-    color: #33BC83 !important;
   }
   .border-sky-100, .border-sky-200 {
     border-color: #33BC83 !important;
   }
-  a:hover, .q-btn--flat:hover {
+  a:not(.q-btn):hover {
     color: #33BC83 !important;
   }
   .border-l-teal-800, .border-l-teal-600 {
     border-left-color: #04AB64 !important;
   }
 
-  /* BOTÕES OFICIAIS: Pílula (raio 20px), fundo #04AB64, texto #FFFFFF, hover #33BC83 */
-  .q-btn:not(.q-btn--flat):not(.q-btn--round):not(.q-btn-toggle .q-btn) {
+  /* 1. BOTÕES PADRÃO E BOTÕES DOS CARDS (Pílula #04AB64 + Texto Branco Forte) */
+  .q-btn:not(.q-btn--flat):not(.q-btn--round),
+  .q-card:not(.bg-slate-900\/95) .q-btn.q-btn--flat:not(.q-btn--round) {
     background-color: #04AB64 !important;
     color: #FFFFFF !important;
     border-radius: 20px !important;
     border: none !important;
+    padding: 6px 18px !important;
+    opacity: 1 !important;
   }
-  .q-btn:not(.q-btn--flat):not(.q-btn--round):not(.q-btn-toggle .q-btn) .block {
+  .q-btn:not(.q-btn--flat):not(.q-btn--round):hover,
+  .q-card:not(.bg-slate-900\/95) .q-btn.q-btn--flat:not(.q-btn--round):hover {
+    background-color: #038f53 !important;
+  }
+  .q-btn:not(.q-btn--flat):not(.q-btn--round) .block,
+  .q-card:not(.bg-slate-900\/95) .q-btn.q-btn--flat:not(.q-btn--round) .block {
     font-family: 'Open Sans', sans-serif !important;
     font-weight: 700 !important;
   }
-  .q-btn:not(.q-btn--flat):not(.q-btn--round):not(.q-btn-toggle .q-btn):hover {
-    background-color: #33BC83 !important;
-  }
-  .q-btn:not(.q-btn--flat):not(.q-btn--round):not(.q-btn-toggle .q-btn) .q-icon,
-  .q-btn:not(.q-btn--flat):not(.q-btn--round):not(.q-btn-toggle .q-btn) span {
+  .q-btn:not(.q-btn--flat):not(.q-btn--round) .q-icon,
+  .q-btn:not(.q-btn--flat):not(.q-btn--round) span,
+  .q-card:not(.bg-slate-900\/95) .q-btn.q-btn--flat:not(.q-btn--round) .q-icon,
+  .q-card:not(.bg-slate-900\/95) .q-btn.q-btn--flat:not(.q-btn--round) span {
     color: #FFFFFF !important;
   }
 
-  /* Botão desabilitado ("Sem PDF") */
-  .q-btn.disabled, .q-btn[disabled] {
-    background-color: #F6F6F6 !important;
-    color: #7A7A7A !important;
+  /* 2. BOTÃO DESABILITADO ("Sem PDF" nos cards de busca: cinza nítido, sem aspecto apagado) */
+  .q-btn.q-btn-item.disabled:not(.q-btn--round),
+  .q-card .q-btn.q-btn-item.disabled:not(.q-btn--round) {
+    background-color: #E5E5E5 !important;
+    color: #555555 !important;
+    opacity: 1 !important;
   }
-  .q-btn.disabled .q-icon, .q-btn.disabled span {
-    color: #7A7A7A !important;
+  .q-btn.q-btn-item.disabled:not(.q-btn--round) .q-icon,
+  .q-btn.q-btn-item.disabled:not(.q-btn--round) span,
+  .q-card .q-btn.q-btn-item.disabled:not(.q-btn--round) .q-icon,
+  .q-card .q-btn.q-btn-item.disabled:not(.q-btn--round) span {
+    color: #555555 !important;
   }
 
-  /* Botões dentro do carrossel (brancos com texto Verde Sofia) e setas redondas preservadas */
-  .q-carousel .q-carousel__slide .q-btn {
+  /* 3. FILTRO DA ABA PESQUISADORES (Todos | Pesquisadores HSF | Parceiros) */
+  .q-btn-toggle .q-btn.q-btn-item:not(.q-btn--round) {
+    background-color: #F6F6F6 !important;
+    color: #555555 !important;
+    border-radius: 20px !important;
+  }
+  .q-btn-toggle .q-btn.q-btn-item:not(.q-btn--round) .q-icon,
+  .q-btn-toggle .q-btn.q-btn-item:not(.q-btn--round) span {
+    color: #555555 !important;
+  }
+  .q-btn-toggle .q-btn.q-btn-item.text-white:not(.q-btn--round) {
+    background-color: #04AB64 !important;
+    color: #FFFFFF !important;
+  }
+  .q-btn-toggle .q-btn.q-btn-item.text-white:not(.q-btn--round) .q-icon,
+  .q-btn-toggle .q-btn.q-btn-item.text-white:not(.q-btn--round) span {
+    color: #FFFFFF !important;
+  }
+
+  /* 4. BOTÕES DO CARROSSEL (fundo branco com texto Verde Sofia para contraste sobre o banner verde) */
+  .q-carousel .q-carousel__slide .q-btn.q-btn-item:not(.q-btn--round) {
     background-color: #FFFFFF !important;
     color: #04AB64 !important;
     border-radius: 20px !important;
   }
-  .q-carousel .q-carousel__slide .q-btn .q-icon,
-  .q-carousel .q-carousel__slide .q-btn span {
+  .q-carousel .q-carousel__slide .q-btn.q-btn-item:not(.q-btn--round) .q-icon,
+  .q-carousel .q-carousel__slide .q-btn.q-btn-item:not(.q-btn--round) span {
     color: #04AB64 !important;
   }
-  .q-carousel .q-carousel__slide .q-btn:hover {
+  .q-carousel .q-carousel__slide .q-btn.q-btn-item:not(.q-btn--round):hover {
     background-color: #F6F6F6 !important;
   }
 </style>
