@@ -2124,7 +2124,14 @@ with ui.column().classes('w-full max-w-5xl mx-auto p-4 gap-6'):
 
 # Inicialização do Servidor para o Render
 port = int(os.environ.get('PORT', 8080))
-ui.run(port=port, host='0.0.0.0', title='Repositório Sofia', favicon='logo-sofiafeldman.ico', reload=False)
+ui.run(
+    port=port,
+    host='0.0.0.0',
+    title='Repositório Sofia',
+    favicon='logo-sofiafeldman.ico',
+    reload=False,
+    reconnect_timeout=15.0,
+)
 
 # --- RODAPÉ COM O LINK DA LGPD ---
 # JANELA DE TERMOS E LGPD (abre ao clicar no rodapé)
