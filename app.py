@@ -18,6 +18,15 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+ui.add_head_html('''
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3QTWP94"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+''', shared=True)
+
 # --- FUNÇÃO DE EXPORTAÇÃO INTELIGENTE (Guilhotina Absoluta) ---
 def exportar_resultados():
     import pandas as pd
