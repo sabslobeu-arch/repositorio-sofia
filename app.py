@@ -19,11 +19,13 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 ui.add_head_html('''
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N3QTWP94"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-793Q8378YR"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('config', 'G-793Q8378YR');
 </script>
 ''', shared=True)
 
